@@ -1101,6 +1101,7 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
     }, true);
 
     const HIDE_AFTER_DAYS = 3;
+    const MLB_SHOW_WITHIN_DAYS = 7;
     const NFL_SHOW_WITHIN_DAYS = 7;
 
     const TEAMS = [
@@ -3010,6 +3011,7 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
         name: team.name,
         color: team.color,
         status: state,
+        eventIso: event?.date || null,
         logo, record, standings,
         news, division, playoffRace, gamePhotos, teamId:team.id, upcomingGames, networks, venue, weather, odds, pregameMode,
         nextIso, daysUntilNext, nextAtOrVs, nextOppLogo, nextOpponent, nextCountdown, nextTimeText,
@@ -3539,10 +3541,15 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
     function shouldShowTeam(data){
       if (data.league !== "mlb") return true;
       if (data.status === "in") return true;
-      if (data.status === "post" && Date.parse(data.nextIso) > Date.now() - HIDE_AFTER_DAYS * 86400000) return true;
-      if (data.upcomingGames?.some(game => !game.completed && Date.parse(game.date) > Date.now())) return true;
-      const month = new Date().getMonth();
-      return month >= 2 && month <= 8;
+      const now = Date.now();
+      const eventTime = Date.parse(data.eventIso);
+      if (data.status === "post" && eventTime <= now && eventTime >= now - HIDE_AFTER_DAYS * 86400000) return true;
+      const upcomingCutoff = now + MLB_SHOW_WITHIN_DAYS * 86400000;
+      const isSoon = iso => {
+        const time = Date.parse(iso);
+        return time >= now && time <= upcomingCutoff;
+      };
+      return isSoon(data.nextIso) || Boolean(data.upcomingGames?.some(game => !game.completed && isSoon(game.date)));
     }
 
     async function updateDashboard(){
