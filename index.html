@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MN Sports Center - 2026 Pro Edition (lively test)</title>
+  <title>MN Sports Center - 2026 Pro Edition</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
 
   <style>
@@ -1139,6 +1139,10 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
 .mg-roomy .mg-tv-logo{height:2.3rem;width:5rem}
 /* NBC and CBS get a white glow so they read on the dark background */
 .network-art-nbc .network-logo,.network-art-cbs .network-logo,.network-art-nbc-sports-ba .network-logo{filter:drop-shadow(1px 0 1px #fff) drop-shadow(-1px 0 1px #fff) drop-shadow(0 1px 1px #fff) drop-shadow(0 -1px 1px #fff) drop-shadow(0 0 6px #ffffffaa)}
+/* FOX logos are dark navy: same white glow as NBC/CBS */
+.network-art-fox .network-logo,.network-art-fox-nfl .network-logo,.network-art-fox-mlb .network-logo{filter:drop-shadow(1px 0 1px #fff) drop-shadow(-1px 0 1px #fff) drop-shadow(0 1px 1px #fff) drop-shadow(0 -1px 1px #fff) drop-shadow(0 0 6px #ffffffaa)}
+/* Dark team logos (Penn State, Purdue, etc.): soft light halo so they read on the dark background */
+.ticker-team-logo,.cfb-card .hero-game-score img,.cfb-card .hero-next img,.cfb-card .compact-score-logo,.cfb-card .compact-next-opponent img,.mg-team img,.poll-row img,.standing-team-logo,.division-logo,.br-team img,.compact-score-logo,.hero-game-score img,.hero-next>img,.compact-next-opponent img{filter:drop-shadow(0 0 1px #ffffffd9) drop-shadow(0 0 4px #ffffff59)}
 
 /* ---- Livelier lower cards (test version) ---- */
 .card.is-compact .hero-photo{opacity:1!important;filter:saturate(1.15) contrast(1.05)}
