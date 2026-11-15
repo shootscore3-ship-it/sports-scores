@@ -1143,13 +1143,55 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
 .network-art-fox .network-logo,.network-art-fox-nfl .network-logo,.network-art-fox-mlb .network-logo{filter:drop-shadow(1px 0 1px #fff) drop-shadow(-1px 0 1px #fff) drop-shadow(0 1px 1px #fff) drop-shadow(0 -1px 1px #fff) drop-shadow(0 0 6px #ffffffaa)}
 /* Dark team logos (Penn State, Purdue, etc.): soft light halo so they read on the dark background */
 .ticker-team-logo,.cfb-card .hero-game-score img,.cfb-card .hero-next img,.cfb-card .compact-score-logo,.cfb-card .compact-next-opponent img,.mg-team img,.poll-row img,.standing-team-logo,.division-logo,.br-team img,.compact-score-logo,.hero-game-score img,.hero-next>img,.compact-next-opponent img{filter:drop-shadow(0 0 1px #ffffffd9) drop-shadow(0 0 4px #ffffff59)}
+/* Live football field: accurate ball spot, line of scrimmage, first-down line, drive direction */
+.football-field .los-line,.football-field .fd-line{position:absolute;top:4%;bottom:4%;left:var(--x);width:4px;transform:translateX(-50%);z-index:1;border-radius:2px}
+.football-field .los-line{background:#3d8bff;box-shadow:0 0 6px #3d8bffaa}
+.football-field .fd-line{background:#ffd400;box-shadow:0 0 8px #ffd400cc}
+.football-field .drive-arrow{position:absolute;top:10%;left:var(--x);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.25rem;padding:.15rem .4rem;border-radius:999px;background:#0b1420e6;border:1px solid #ffffff55;color:#fff;font-size:1rem;font-weight:900;box-shadow:0 2px 6px #000a}
+.football-field .drive-arrow img{width:1.9rem;height:1.9rem;object-fit:contain}
+.football-field .drive-arrow.to-left{flex-direction:row-reverse}
+.football-field.is-red-zone{box-shadow:inset 0 0 0 3px #ff4d4d,0 0 16px #ff4d4d66!important}
+.card.is-featured .ball-marker{z-index:2}
+/* Last play: always fits (max 3 lines) instead of spilling out of its box */
+.card.is-featured .live-last-play{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important;height:auto!important;max-height:none!important;padding-bottom:0!important;border-bottom:.85rem solid transparent!important;box-sizing:content-box}
+/* Bigger field: let it use the full height of the panel */
+.card.is-featured[data-status="in"] .live-visual:has(.football-field){grid-template-rows:auto minmax(0,1fr)!important;row-gap:.6rem}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .football-field{height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;align-self:center;justify-self:center}
+/* Live football v3: field runs the full panel height; stats column narrowed */
+.card.is-featured[data-status="in"] .live-visual:has(.football-field){position:relative;grid-template-columns:minmax(0,1fr) 15.5rem!important;grid-template-rows:auto minmax(0,1fr)!important;column-gap:.8rem!important;row-gap:.5rem!important}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .football-field{grid-column:1!important;grid-row:1 / span 2!important;height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;align-self:center!important;justify-self:center!important}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .live-subline{position:absolute!important;top:.35rem;left:.35rem;z-index:6;grid-column:auto!important;grid-row:auto!important}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .live-last-play{grid-column:2!important;grid-row:1!important;align-self:start!important;font-size:1.1rem!important}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .live-stat-grid{grid-column:2!important;grid-row:2!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:.4rem!important;min-height:0}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .live-stat-v{font-size:1.3rem}
+.card.is-featured[data-status="in"] .live-visual:has(.football-field) .live-stat-k{font-size:.7rem}
+/* Drive chart */
+.football-field .drive-chart{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+.drive-chart .dc-line{fill:none;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000c)}
+.drive-chart .dc-run{stroke:#ffffff;fill:#ffffff}
+.drive-chart .dc-pass{stroke:#7fd3ff;fill:#7fd3ff}
+.drive-chart .dc-incomplete{stroke:#c9d3de;stroke-dasharray:6 5;fill:#c9d3de}
+.drive-chart .dc-penalty{stroke:#ffd400;stroke-dasharray:3 4;fill:#ffd400}
+.drive-chart .dc-kick{stroke:#b9f27c;fill:#b9f27c}
+.drive-chart .dc-score{stroke-width:5}
+.drive-chart path.dc-line{fill:none!important}
+.football-field .drive-marks{position:absolute;inset:0;z-index:3;pointer-events:none}
+.drive-marks .dc-dot{position:absolute;width:.7rem;height:.7rem;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 1px 3px #000c}
+.drive-marks .dc-start{width:.55rem;height:.55rem;background:#0b1420;border:2px solid #fff}
+.drive-marks .dc-end.dc-run{background:#fff}.drive-marks .dc-end.dc-pass{background:#7fd3ff}.drive-marks .dc-end.dc-penalty{background:#ffd400}.drive-marks .dc-end.dc-kick{background:#b9f27c}
+.drive-marks .dc-x{position:absolute;transform:translate(-50%,-50%);color:#ff8080;font-size:.95rem;font-style:normal;font-weight:900;text-shadow:0 1px 3px #000}
+.drive-marks .dc-label{position:absolute;transform:translate(0,-50%);font-size:.95rem;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000}
+.drive-marks .dc-label.to-left{transform:translate(-100%,-50%)}
+.drive-marks .dc-label.dc-kick{color:#c9f59a}.drive-marks .dc-label.dc-pass{color:#a9e2ff}.drive-marks .dc-label.dc-penalty{color:#ffe14d}.drive-marks .dc-label.dc-incomplete{color:#d5dde6}
+.football-field .drive-summary{position:absolute;bottom:.35rem;right:.5rem;z-index:3;padding:.1rem .45rem;border-radius:.25rem;background:#0b1420d9;color:#fff;font-size:.8rem;font-weight:800;letter-spacing:.06rem}
 
 /* ---- Livelier lower cards (test version) ---- */
 .card.is-compact .hero-photo{opacity:1!important;filter:saturate(1.15) contrast(1.05)}
 .card.is-compact .hero-shade{background:linear-gradient(90deg,#040c18e6 0%,#08101d8c 42%,#08101d00 70%),linear-gradient(0deg,#030912a6,transparent 55%)!important}
 .card.is-compact{box-shadow:inset 0 -4px 0 var(--team-accent)}
 .card.is-compact .compact-next.is-game-day{gap:.15rem}
-.compact-countdown{font-size:2.6rem;font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px #000c}
+.compact-countdown small{font-size:.45em;font-weight:800;margin-left:.15em;letter-spacing:.04em;color:#e4ebf3}
+.compact-countdown{white-space:nowrap;font-size:2.6rem;font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px #000c}
 .card.is-compact .compact-next.is-game-day .compact-next-label{font-size:.85rem;font-weight:800;color:var(--team-accent);text-shadow:0 1px 4px #000}
 .card.is-compact .compact-next.is-game-day .compact-next-opponent{font-size:1.15rem}
 .card.is-compact .compact-next.is-game-day .compact-next-opponent img{width:2rem;height:2rem}
@@ -2531,6 +2573,40 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
       };
     }
 
+    // Plays of the current drive as home-relative spots (0 = home goal line).
+    // ESPN gives each play's yardsToEndzone, which works for either team.
+    function buildDriveChart(summary, home, away){
+      const drive = summary?.drives?.current;
+      const plays = drive?.plays || [];
+      if (!plays.length) return null;
+      const teamId = String(drive?.team?.id || "");
+      const dir = teamId && String(home?.team?.id ?? home?.id) === teamId ? 1 : teamId && String(away?.team?.id ?? away?.id) === teamId ? -1 : 0;
+      if (!dir) return null;
+      const spot = p => {
+        const toEnd = Number(p?.yardsToEndzone);
+        if (Number.isFinite(toEnd)) return dir > 0 ? 100 - toEnd : toEnd;
+        const yl = Number(p?.yardLine);
+        return Number.isFinite(yl) ? yl : null;
+      };
+      const kindOf = t => /penalty/i.test(t) ? "penalty" : /incompl/i.test(t) ? "incomplete" : /pass|sack|intercept/i.test(t) ? "pass" : /rush|run|scramble|fumble/i.test(t) ? "run" : /field goal|extra point|two-point/i.test(t) ? "kick" : null;
+      const rows = plays.filter(p => !/kickoff|punt|timeout|end (of )?(period|quarter|half|game)|two-minute/i.test(p?.type?.text || ""))
+        .map(p => {
+          const type = p?.type?.text || "", kind = kindOf(type), from = spot(p?.start);
+          // Kicks fly to the goal posts; ESPN's "end" spot for them is the next kickoff.
+          const to = kind === "kick" ? (dir > 0 ? 100 : 0) : spot(p?.end);
+          // ESPN lists penalty yardage without a sign, so use the ball's actual movement.
+          const moved = from != null && to != null ? Math.round((to - from) * dir) : null;
+          const yards = kind === "penalty" ? moved : Number(p?.statYardage);
+          const kickLabel = kind === "kick" ? (/extra point/i.test(type) ? "XP" : /two-point/i.test(type) ? "2PT" : "FG") + (/good|made/i.test(type) ? " GOOD" : /miss|block|no good/i.test(type) ? " NO" : "") : "";
+          return {kind, from, to, yards, kickLabel, score:!!p?.scoringPlay};
+        })
+        .filter(p => p.kind && p.from != null && p.to != null);
+      // Incomplete passes don't move the ball, so they're left off the chart
+      // (still counted in the drive's play total).
+      const shown = rows.filter(p => p.kind !== "incomplete");
+      return shown.length ? {dir, plays:shown.slice(-8), total:rows.length} : null;
+    }
+
     function buildLiveVisual(summary, base, league, teamId){
       const comp = summary?.header?.competitions?.[0] || {};
       const situation = comp?.situation || summary?.situation || {};
@@ -2553,11 +2629,28 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
           batter:safeText(situation?.batter?.displayName || situation?.currentBatter?.displayName || ""),
           pitcher:safeText(situation?.pitcher?.displayName || situation?.currentPitcher?.displayName || "")
         },
-        football:{
-          downDistance:safeText(situation?.downDistanceText || situation?.shortDownDistanceText || comp?.status?.type?.detail || ""),
-          ballPosition,
-          possession:safeText(situation?.possessionText || situation?.possession || "")
-        },
+        football:(() => {
+          // ESPN's yardLine is measured from the HOME team's goal line (0-100):
+          // the home team drives toward 100 (right), the away team toward 0 (left).
+          const sides = comp?.competitors || [];
+          const home = sides.find(c => c?.homeAway === "home"), away = sides.find(c => c?.homeAway === "away");
+          const possId = String(situation?.possession || "");
+          const has = side => side && possId && String(side?.team?.id ?? side?.id) === possId;
+          const offense = has(home) ? home : has(away) ? away : null;
+          return {
+            downDistance:safeText(situation?.downDistanceText || situation?.shortDownDistanceText || comp?.status?.type?.detail || ""),
+            ballPosition,
+            possession:safeText(situation?.possessionText || situation?.possession || ""),
+            yardLine:Number.isFinite(yardRaw) ? yardRaw : null,
+            distance:Number(situation?.distance),
+            direction:offense ? (offense === home ? 1 : -1) : 0,
+            offenseLogo:safeText(teamLogo(offense?.team) || ""),
+            offenseAbbr:safeText(offense?.team?.abbreviation || ""),
+            redZone:!!situation?.isRedZone,
+            goalToGo:/goal/i.test(situation?.downDistanceText || situation?.shortDownDistanceText || ""),
+            drive:buildDriveChart(summary, home, away)
+          };
+        })(),
         hockey:{period:safeText(comp?.status?.type?.shortDetail || comp?.status?.type?.detail || "LIVE")},
         basketball:{}
       };
@@ -3452,6 +3545,19 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
       return `${hockey ? rink : court}${legend}`;
     }
 
+    // ESPN play text is written for scorers: "(12:10) No Huddle-Shotgun #29 A.Hardy
+    // rush right for 10 yards gain to the MIZ30 (#24 B.Conley), 1ST DOWN".
+    // Trim the clock, formation and jersey numbers so it reads at a glance.
+    function cleanPlayText(text){
+      return String(text || "")
+        .replace(/^\(\s*\d{1,2}:\d{2}\s*-?\s*\w*\s*\)\s*/,"")
+        .replace(/^(\(?(No Huddle|Shotgun|Pistol|Under Center|Direct snap)\)?[-\s,]*)+/i,"")
+        .replace(/#\d{1,2}\s*/g,"")
+        .replace(/\s+\(([A-Z]\.[A-Za-z'\-]+)(;\s*[A-Z]\.[A-Za-z'\-]+)*\)/g,"")
+        .replace(/,?\s*1ST DOWN\b/i," · 1st down")
+        .replace(/\s{2,}/g," ").trim();
+    }
+
     function renderLiveVisualization(visual){
       if (!visual) return `<div class="live-visual"><div class="live-last-play">Live details are updating…</div></div>`;
       let arena = "";
@@ -3463,7 +3569,36 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
         context = [b.batter ? `BATTER ${b.batter}` : "",b.pitcher ? `PITCHER ${b.pitcher}` : ""].filter(Boolean).join(" · ") || context;
       } else if (visual.league === "nfl") {
         const f = visual.football || {};
-        arena = `<div class="football-field"><div class="yard-numbers"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span><span>20</span><span>10</span></div><div class="ball-marker" style="--ball-pos:${f.ballPosition || 50}%"></div></div>`;
+        // The field art's goal lines sit at 10.55% and 89.45% of its width.
+        const spot = yd => 10.55 + Math.max(0,Math.min(100,yd)) * 0.789;
+        const hasSpot = Number.isFinite(f.yardLine);
+        const ballX = hasSpot ? spot(f.yardLine) : (f.ballPosition || 50);
+        const lineYd = hasSpot && f.direction && Number.isFinite(f.distance) && !f.goalToGo ? f.yardLine + f.direction * f.distance : null;
+        const firstDown = lineYd != null && lineYd > 0 && lineYd < 100 ? `<div class="fd-line" style="--x:${spot(lineYd).toFixed(2)}%"></div>` : "";
+        const scrimmage = hasSpot ? `<div class="los-line" style="--x:${ballX.toFixed(2)}%"></div>` : "";
+        const arrow = f.direction ? `<div class="drive-arrow ${f.direction > 0 ? "to-right" : "to-left"}" style="--x:${ballX.toFixed(2)}%">${f.offenseLogo ? `<img src="${f.offenseLogo}" alt="">` : ""}<span>${f.direction > 0 ? "▶" : "◀"}</span></div>` : "";
+        // Drive chart: each play of the current drive on its own row, top to bottom.
+        let driveSvg = "";
+        if (f.drive?.plays?.length) {
+          const plays = f.drive.plays, n = plays.length;
+          const top = 14, bottom = 86, step = n > 1 ? Math.min(11,(bottom - top) / (n - 1)) : 0;
+          const marks = plays.map((p,i) => {
+            const x1 = spot(p.from), x2 = spot(p.to), y = top + i * step;
+            const gain = Number.isFinite(p.yards) ? p.yards : Math.round((p.to - p.from) * f.drive.dir);
+            const label = p.kind === "kick" ? (p.kickLabel || "KICK") : p.kind === "incomplete" ? "INC" : p.kind === "penalty" ? `PEN ${gain > 0 ? "+" : ""}${gain}` : `${gain > 0 ? "+" : ""}${gain}`;
+            // Label goes past the end of the line, on the side the ball moved.
+            const moved = Math.sign(x2 - x1) || f.drive.dir;
+            const lx = x2 + (moved > 0 ? 1.2 : -1.2);
+            const anchor = moved > 0 ? "start" : "end";
+            const path = p.kind === "pass" || p.kind === "incomplete" || p.kind === "kick"
+              ? `M${x1.toFixed(2)} ${y} Q${((x1 + x2) / 2).toFixed(2)} ${(y - Math.max(4,Math.min(10,Math.abs(x2 - x1) * .5))).toFixed(2)} ${x2.toFixed(2)} ${y}`
+              : `M${x1.toFixed(2)} ${y} L${x2.toFixed(2)} ${y}`;
+            return {svg:`<path class="dc-line dc-${p.kind}${p.score ? " dc-score" : ""}" d="${path}"/>`,
+              html:`<i class="dc-dot dc-start" style="left:${x1.toFixed(2)}%;top:${y}%"></i>${p.kind === "incomplete" ? `<i class="dc-x" style="left:${x2.toFixed(2)}%;top:${y}%">✕</i>` : `<i class="dc-dot dc-end dc-${p.kind}" style="left:${x2.toFixed(2)}%;top:${y}%"></i>`}<b class="dc-label dc-${p.kind} ${anchor === "end" ? "to-left" : ""}" style="left:${lx.toFixed(2)}%;top:${y}%">${label}</b>`};
+          });
+          driveSvg = `<svg class="drive-chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Current drive">${marks.map(m => m.svg).join("")}</svg><div class="drive-marks">${marks.map(m => m.html).join("")}</div><div class="drive-summary">DRIVE · ${f.drive.total} PLAY${f.drive.total === 1 ? "" : "S"}</div>`;
+        }
+        arena = `<div class="football-field ${f.redZone ? "is-red-zone" : ""}">${driveSvg}<div class="yard-numbers"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span><span>20</span><span>10</span></div>${scrimmage}${firstDown}${arrow}<div class="ball-marker" style="--ball-pos:${ballX.toFixed(2)}%"></div></div>`;
         context = f.downDistance || context;
       } else if (visual.league === "nhl") {
         const h = visual.hockey || {};
@@ -3472,7 +3607,8 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
       } else {
         arena = renderShotChart(visual);
       }
-      return `<div class="live-visual no-auto-scroll"><div class="live-subline">${context}</div>${arena}<div class="live-last-play">${visual.lastPlay || "Live game in progress"}</div>${renderLiveStatGrid(visual.stats)}</div>`;
+      const playText = visual.league === "nfl" ? cleanPlayText(visual.lastPlay) : visual.lastPlay;
+      return `<div class="live-visual no-auto-scroll"><div class="live-subline">${context}</div>${arena}<div class="live-last-play">${playText || "Live game in progress"}</div>${renderLiveStatGrid(visual.stats)}</div>`;
     }
 
     let alertTimer = null;
@@ -4336,9 +4472,10 @@ body{background:#020508;font-size:1rem;width:100vw;height:100vh;overflow:hidden}
     function bigCountdown(iso){
       const mins = Math.max(0,Math.ceil((Date.parse(iso) - Date.now()) / 60000));
       const h = Math.floor(mins / 60), m = mins % 60;
-      return h ? `${h}:${String(m).padStart(2,"0")}` : `${m} MIN`;
+      // "1 HR 22 MIN" can't be mistaken for a clock time the way "1:22" can.
+      return h ? (m ? `${h}<small>HR</small> ${m}<small>MIN</small>` : `${h}<small>HR</small>`) : `${m}<small>MIN</small>`;
     }
-    setInterval(() => document.querySelectorAll("[data-countdown]").forEach(el => { el.textContent = bigCountdown(el.dataset.countdown); }), 15000);
+    setInterval(() => document.querySelectorAll("[data-countdown]").forEach(el => { el.innerHTML = bigCountdown(el.dataset.countdown); }), 15000);
     const tickerMotion = {offset:0,lastTime:0,started:false,cycleWidth:0};
     const tickerFeeds = new Map();
 
