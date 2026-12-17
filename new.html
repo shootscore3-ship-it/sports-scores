@@ -66,6 +66,7 @@
   .note{font-size:20px;font-weight:700;color:#8a8f96}
   .photo{position:relative;width:760px;flex-shrink:0;overflow:hidden;border-radius:12px;background:#101113}
   .photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .credit{position:absolute;top:24px;right:24px;font-size:14px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.5);padding:5px 10px;border-radius:5px}
   .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 65%)}
   .tag{position:absolute;top:22px;left:24px;font-size:20px;font-weight:900;letter-spacing:2px;color:#111;background:#f2c14e;padding:7px 14px;border-radius:6px}
   .tag.gray{background:#cdd0d4}
@@ -704,6 +705,52 @@ function NOW(){
   return t + (h - ctParts(new Date(t)).h) * 3600e3;
 }
 const PHOTO_PICK = Math.floor(Math.random() * 2);   // team photos change only when the page reloads
+const PHOTO_SEED = Math.random();
+
+// ---------------------------------------------------------------- photos from the last game
+// Every ESPN highlight clip has a full-size (1920x1080) still from the game. We use one whose headline is about
+// a Minnesota player or the team ("Ryan Hartman nets goal for Wild"), never one about the other team.
+// The pick is kept per game, so the photo only changes when the page reloads or a new game is played.
+const gamePhotoMemo = new Map();
+function gamePhoto(cfg, sum){
+  if (!sum) return null;
+  const gid = String(sum.header?.id || sum.header?.competitions?.[0]?.id || "");
+  if (gid && gamePhotoMemo.get(gid)) return gamePhotoMemo.get(gid);
+  const comps = sum.header?.competitions?.[0]?.competitors || [];
+  const meT = comps.find(c => String(c.team?.id) === String(cfg.id))?.team || {}, opT = comps.find(c => String(c.team?.id) !== String(cfg.id))?.team || {};
+  const lastName = n => String(n || "").toLowerCase().split(/\s+/).filter(w => w && !/^(jr\.?|sr\.?|ii|iii|iv)$/.test(w)).pop() || "";
+  const names = id => new Set(boxPlayers(sum, id).map(p => lastName(p.name)).filter(w => w.length > 2));
+  const ours = names(cfg.id), theirs = names(opT.id);
+  const rx = list => list.filter(Boolean).map(w => String(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") || "^$";
+  const usW = rx([cfg.short, meT.name, meT.shortDisplayName]), themW = rx([opT.name, opT.shortDisplayName, opT.abbreviation]);
+  const forUs = new RegExp(`(for|by) (the )?(minnesota )?(${usW})\\b|\\b(${usW})'s?\\b(?! (?:fall|lose))|\\b(${usW}) (win|beat|top|rally|edge|hold|cruise|roll|stun|shut)`, "i");
+  const forThem = new RegExp(`(for|by) (the )?(${themW})\\b|\\b(${themW})'s\\b|\\b(${themW}) (win|beat|top|rally|edge|hold|cruise|roll|stun|shut)|vs\\.? (the )?(minnesota )?(${usW})\\b`, "i");
+  const score = h => {
+    if (!h) return -9;
+    if (/game highlights/i.test(h)) return 1;   // a frame from the game itself; either team could be in it
+    const words = (h.toLowerCase().match(/[\p{L}'.-]+/gu) || []).map(w => w.replace(/('s|')$/, "").replace(/\.$/, ""));
+    const mine = words.some(w => ours.has(w)), other = words.some(w => theirs.has(w) && !ours.has(w));
+    let s = 0;
+    if (mine) s += 3;
+    if (other && !mine) s -= 3;
+    if (forUs.test(h)) s += 2;
+    if (forThem.test(h) && !mine) s -= 3;
+    return s;
+  };
+  const cands = [];
+  for (const v of sum.videos || []) if (v.thumbnail) cands.push({src:v.thumbnail, s:score(v.headline) + 0.5});   // a clip of one play beats a recap graphic
+  for (const im of sum.article?.images || []) if (im.url && !/stitcher|combiner/.test(im.url)) cands.push({src:im.url, s:score(im.caption || im.name || sum.article?.headline)});
+  const ok = cands.filter(c => c.s >= 1 && /^https:\/\//.test(c.src));
+  if (!ok.length) return null;
+  const top = Math.max(...ok.map(c => c.s)), best = ok.filter(c => c.s === top);
+  const pick = best[Math.floor(PHOTO_SEED * best.length)];
+  const out = {src:pick.src.replace(/^http:/, "https:"), pos:"50% 38%"};
+  if (gid) gamePhotoMemo.set(gid, out);
+  return out;
+}
+// the photo for a page: the game photo when there is one, the team's own photo when there isn't (or if it fails to load)
+const withGamePhoto = (photo, gp) => gp ? [gp.src, gp.pos, photo[0] || "", "PHOTO · ESPN"] : [photo[0], photo[1], "", ""];
+const phImg = (t, style = "") => `<img class="ph" src="${esc(t.photo)}" alt=""${t.fb ? ` data-fb="${esc(t.fb)}" data-fbpos="${esc(t.fbPos || "")}"` : ""} style="object-position:${t.pos}${style}">${t.credit ? `<span class="credit">${esc(t.credit)}</span>` : ""}`;
 const CFB_LOGO = "images/cfb.svg";
 
 // ---------------------------------------------------------------- small helpers
@@ -960,7 +1007,7 @@ function pageA(t){
   const perf = t.perf.length ? t.perf.map(p => `<div class="perf" style="border-top-color:${p.edge}">${badge(p, 150)}<div class="perf-t"><span style="color:${p.light}">${esc(p.k)}</span><b>${esc(p.name)}</b><em>${esc(p.line)}</em></div></div>`).join("")
     : `<div class="note">Player stats are updating.</div>`;
   return `<div class="body">
-  <div class="photo"><img class="ph" src="${t.photo}" alt="" style="object-position:${t.pos}"><div class="shade"></div><span class="tag">LAST GAME · ${esc(t.lastDay)}</span>
+  <div class="photo">${phImg(t)}<div class="shade"></div><span class="tag">LAST GAME · ${esc(t.lastDay)}</span>
     <div class="ph-cap"><div class="ph-score"><img src="${esc(t.logo)}" alt=""><span>${esc(t.us)}<i> – </i><em>${esc(t.them)}</em></span><img src="${esc(t.oppLogo)}" alt=""></div><b>${esc(t.lastHead)}</b><span>${esc(t.lastSub)}</span></div></div>
   <div class="card col"><span class="k">TOP PLAYERS</span><div class="perfs">${perf}</div>${t.stats.length ? statBars(t.stats, t.oppAbbr, t.light, true) : `<div class="note">Team stats are updating.</div>`}</div>
 </div>`;
@@ -1067,7 +1114,8 @@ async function teamPages(cfg){
   if (playsToday) group.gameDay = true;
   if (playsToday && todayState === "in") return livePages(cfg, d, todayEv, {base, group, logo, series, gameN});
   if (playsToday) {
-    const r = await gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, stand, divNode, confNode});
+    const lastSum = d.last ? await gameSummary(cfg, d.last.id).catch(() => null) : null;
+    const r = await gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, gp:gamePhoto(cfg, lastSum), stand, divNode, confNode});
     if (series && gameN) {
       r.pages.forEach(pg => { if (!pg.live) pg.midLabel = pg.midLabel.replace(/^(TONIGHT|TODAY)/, `$1 · GAME ${gameN}`); });
       r.pages[0].tag = r.pages[0].live ? r.pages[0].tag : `${r.pages[0].tag} · GAME ${gameN}`;
@@ -1094,13 +1142,14 @@ async function teamPages(cfg){
     const extra = (st.match(/(\d?OT|SO)/) || [])[1];
     const venue = sum?.gameInfo?.venue?.fullName || evComp(last).venue?.fullName || "";
     const verb = res === "W" ? "beat the" : res === "L" ? "fall to the" : "tie the";
-    pa = {...base, kind:"A", w:PAGE_WEIGHT.lastGame, photo:photo[0], pos:photo[1], lastDay:pastLabel(last.date), us, them, oppLogo:teamLogo(lastOpp?.team), oppAbbr:lastOpp?.team?.abbreviation || "",
+    const gp = withGamePhoto(photo, gamePhoto(cfg, sum));
+    pa = {...base, kind:"A", w:PAGE_WEIGHT.lastGame, photo:gp[0], pos:gp[1], fb:gp[2], fbPos:photo[1], credit:gp[3], lastDay:pastLabel(last.date), us, them, oppLogo:teamLogo(lastOpp?.team), oppAbbr:lastOpp?.team?.abbreviation || "",
       lastHead:`${cfg.short} ${verb} ${oppShort}`, lastSub:[extra ? (extra === "SO" ? "In a shootout" : extra === "OT" ? "In overtime" : `In ${extra.replace("OT", " overtimes")}`) : "", venue].filter(Boolean).join(" · "),
       stats:sum ? lastStats(cfg, sum) : [], perf:sum ? topPlayers(cfg, sum, logo, lastOpp?.team) : []};
   }
 
   if (finalInfo) {
-    pa = finalPage(cfg, todayEv, finalInfo.sum, finalInfo.ended, {base, logo, photo});
+    pa = finalPage(cfg, todayEv, finalInfo.sum, finalInfo.ended, {base, logo, photo, gp:gamePhoto(cfg, finalInfo.sum)});
     Object.assign(group, {final:true, line:pa.line, sub:"FINAL", start:Date.parse(todayEv.date)});
     if (cfg.gameDayOnly) return {group, pages:[pa]};
   }
@@ -1218,7 +1267,8 @@ function tapeRows(cfg, sum, stand, oppId){
   return rows.slice(0, 6);
 }
 async function gameDayPages(cfg, d, ev, ctx){
-  const {base, group, leaders, logo, photo, stand, divNode, confNode} = ctx;
+  const {base, group, leaders, logo, stand, divNode, confNode} = ctx;
+  const photo = withGamePhoto(ctx.photo, ctx.gp);
   const sum = await gameSummary(cfg, ev.id, 10 * 60e3);
   const me = sideOf(ev, cfg.id), op = oppOf(ev, cfg.id), ot = op?.team || {};
   const hc = sum?.header?.competitions?.[0];
@@ -1253,7 +1303,7 @@ async function gameDayPages(cfg, d, ev, ctx){
     side = {table:six, divName:`${label}' LAST ${six.length === 6 ? "SIX" : six.length}`, cols:"DATE · RESULT", conf:[], confTitle:"", foot:d.standing ? d.record + " · " + d.standing : d.record};
   } else side = divTable(cfg, divNode, confNode, ot.id);
   const common = {...gb, grp:cfg.key, oppLogo:teamLogo(ot), oppAbbr:ot.abbreviation || "", evDate:ev.date, live, score:[scoreOf(me), scoreOf(op)]};
-  const pv = {...common, kind:"pre", w:PAGE_WEIGHT.previewToday, photo:photo[0], pos:photo[1], tag:live ? "LIVE NOW" : when, cdLabel:START_WORD[cfg.league],
+  const pv = {...common, kind:"pre", w:PAGE_WEIGHT.previewToday, photo:photo[0], pos:photo[1], fb:photo[2], fbPos:ctx.photo[1], credit:photo[3], tag:live ? "LIVE NOW" : when, cdLabel:START_WORD[cfg.league],
     title:`${cfg.short} ${sep} ${oppName}`, sep, where, tv, watch:[...ours, ...theirs], art:!photo[0]};
   const mu = {...common, kind:"mu", w:PAGE_WEIGHT.matchupToday, short:cfg.short, rec:[recOfC(hMe) || d.record, cfg.league === "cfb" ? "" : d.standing.replace(/ Division$/, "")].filter(Boolean).join(" · "),
     opp:oppName, oppRec:recOfC(hOpp) || recOfC(op), tape:tapeRows(cfg, sum, stand, ot.id), ...side};
@@ -1268,7 +1318,7 @@ function countdownHtml(t){
 }
 function previewHtml(t){
   const pic = t.art ? `<div class="art" style="background:radial-gradient(circle at 50% 38%, ${t.edge} 0%, ${t.tint} 55%, #0a0a0b 100%)"><img src="${esc(t.logo)}" alt=""></div>`
-                    : `<img class="ph" src="${t.photo}" alt="" style="object-position:${t.pos}">`;
+                    : phImg(t);
   return `<div class="body">
   <div class="photo gold">${pic}<div class="shade deep"></div><span class="tag">${esc(t.tag)}</span>
     <div class="ph-cap">${countdownHtml(t)}
@@ -1505,7 +1555,8 @@ function endedAtFor(ev, sum){
   return t;
 }
 function finalPage(cfg, ev, sum, ended, ctx){
-  const {base, logo, photo} = ctx;
+  const {base, logo} = ctx;
+  const photo = withGamePhoto(ctx.photo, ctx.gp);
   const comp = sum?.header?.competitions?.[0] || evComp(ev);
   const me = (comp.competitors || []).find(c => String(c.team?.id) === cfg.id) || sideOf(ev, cfg.id);
   const op = (comp.competitors || []).find(c => String(c.team?.id) !== cfg.id) || oppOf(ev, cfg.id);
@@ -1518,7 +1569,7 @@ function finalPage(cfg, ev, sum, ended, ctx){
   const recOfC = c => (c?.record || c?.records || []).find(r => /total|overall/i.test(r.type || r.name || ""))?.summary || (c?.record || c?.records || [])[0]?.summary || "";
   const verb = res === "W" ? "beat the" : res === "L" ? "fall to the" : "tie the";
   const tv = tvFor(evComp(ev), cfg.league)[0];
-  return {...base, grp:cfg.key, kind:"final", w:PAGE_WEIGHT.justEnded, ended, photo:photo[0], pos:photo[1], art:!photo[0],
+  return {...base, grp:cfg.key, kind:"final", w:PAGE_WEIGHT.justEnded, ended, photo:photo[0], pos:photo[1], fb:photo[2], fbPos:ctx.photo[1], credit:photo[3], art:!photo[0],
     aLogo:logo, aName:cfg.short, aRec:recOfC(me), aScore:a, bScore:b, bLogo:teamLogo(ot), bName:oppShort, bRec:recOfC(op), oppTint:hexColor(ot.color, "#1d1f24"),
     status:`FINAL${extra ? "/" + extra : ""} · ${ctTime(ended)}`, statusC:"#f2c14e", tv, event:"",
     lastHead:`${cfg.short} ${verb} ${oppShort}`, lastSub:[extra ? (extra === "SO" ? "In a shootout" : extra === "OT" ? "In overtime" : `In ${extra.replace("OT", " overtimes")}`) : "", venue].filter(Boolean).join(" · "),
@@ -1529,7 +1580,7 @@ function finalHtml(t){
   const ago = mins < 1 ? "JUST NOW" : `${mins} ${mins === 1 ? "MINUTE" : "MINUTES"} AGO`;
   const band = liveHtml({...t, tint:t.tint, surface:"", players:[], stats:[]}).split('<div class="lmain">')[0].replace('<div class="lband"', '<div class="lband fin"');
   const pic = t.art ? `<div class="art" style="background:radial-gradient(circle at 50% 38%, ${t.edge} 0%, ${t.tint} 55%, #0a0a0b 100%)"><img src="${esc(t.aLogo)}" alt=""></div>`
-                    : `<img class="ph" src="${t.photo}" alt="" style="object-position:${t.pos}">`;
+                    : phImg(t);
   const perf = t.perf.length ? t.perf.map(p => `<div class="perf" style="border-top-color:${p.edge}">${badge(p, 150)}<div class="perf-t"><span style="color:${p.light}">${esc(p.k)}</span><b>${esc(p.name)}</b><em>${esc(p.line)}</em></div></div>`).join("") : `<div class="note">Player stats are updating.</div>`;
   return band + `<div class="body">
   <div class="photo">${pic}<div class="shade"></div><span class="tag">FINAL · ${ago}</span><div class="ph-cap"><b>${esc(t.lastHead)}</b><span>${esc(t.lastSub)}</span></div></div>
@@ -1859,7 +1910,9 @@ const PAGE_LOADED_AT = Date.now();
 // fresh start every night at 4 AM Central (never during a live game), same as the current site
 setInterval(() => { if (ctParts(new Date()).h === 4 && Date.now() - PAGE_LOADED_AT > 2 * 3600000 && !anyLive) location.reload(); }, 5 * 60000);
 // never leave a broken-image icon on the TV
-document.addEventListener("error", e => { const img = e.target; if (img instanceof HTMLImageElement) { if (img.closest(".tk-badge")) img.replaceWith(Object.assign(document.createElement("span"), {className:"txt", textContent:img.alt})); else img.style.visibility = "hidden"; } }, true);
+document.addEventListener("error", e => { const img = e.target; if (img instanceof HTMLImageElement) { if (img.closest(".tk-badge")) img.replaceWith(Object.assign(document.createElement("span"), {className:"txt", textContent:img.alt}));
+  else if (img.dataset.fb) { img.src = img.dataset.fb; img.style.objectPosition = img.dataset.fbpos || ""; delete img.dataset.fb; img.parentElement?.querySelector(".credit")?.remove(); }   // game photo failed: use the team photo
+  else img.style.visibility = "hidden"; } }, true);
 
 updateClock(); setInterval(updateClock, 15000);
 tickerLoop();
