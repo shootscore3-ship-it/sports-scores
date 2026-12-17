@@ -225,6 +225,47 @@
   .mu-t span{font-size:18px;font-weight:700;color:#a3a7ad}
   .mu-vs{font-size:22px;font-weight:800;color:#6b6f76}
   .trow.op{border-color:#6b6f76}
+  /* live screens */
+  .lband{height:176px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-radius:12px;border:2px solid #d62f2f;box-sizing:border-box}
+  .lb-side{display:flex;align-items:center;gap:22px;width:560px;min-width:0}.lb-side.r{justify-content:flex-end}
+  .lb-side img{width:120px;height:120px;object-fit:contain;flex-shrink:0}
+  .lb-side div{display:flex;flex-direction:column;gap:4px;min-width:0}.lb-side.r div{align-items:flex-end}
+  .lb-side b{font-size:50px;font-weight:900;line-height:1;white-space:nowrap}
+  .lb-side span{font-size:20px;font-weight:700;color:#a3a7ad;white-space:nowrap}
+  .lb-mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .lb-ev{font-size:16px;font-weight:900;letter-spacing:3px;color:#f2c14e;white-space:nowrap}
+  .lb-score{font-size:132px;font-weight:900;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lb-score.sm{font-size:100px}
+  .lb-score i{font-style:normal;color:#4a4d52}
+  .lb-st{display:flex;align-items:center;gap:14px}
+  .lb-st span{font-size:22px;font-weight:900;letter-spacing:2px;white-space:nowrap}
+  .lmain{flex:1;min-height:0;display:flex;gap:26px}
+  .lleft{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .lsurf-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .lsurf{position:relative;height:100%;max-width:100%;background-size:100% 100%;border-radius:8px;overflow:hidden}
+  .lsurf svg{position:absolute;inset:0;width:100%;height:100%}
+  .lempty{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font-size:18px;font-weight:800;color:#111;background:rgba(255,255,255,.8);padding:6px 14px;border-radius:6px;white-space:nowrap}
+  .lline{position:absolute;top:6%;bottom:6%;width:5px;margin-left:-2px}
+  .dl{position:absolute;height:0;border-top:5px solid;filter:drop-shadow(0 1px 2px #000)}
+  .dd{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;box-shadow:0 1px 3px #000}
+  .dlab{position:absolute;transform:translate(10px,-50%);font-size:18px;font-weight:900;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000}
+  .dlab.l{transform:translate(calc(-100% - 10px),-50%)}
+  .lplayers{height:132px;flex-shrink:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .lp{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#101113;border-radius:10px;border-top:3px solid;min-width:0}
+  .lp .badge{width:94px;height:106px;border-radius:8px}
+  .lp .badge .b-logo{right:-19px;top:-13px;width:127px;height:127px;opacity:.5}
+  .lp-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .lp-t span{font-size:13px;font-weight:800;letter-spacing:1.5px}
+  .lp-t b{font-size:23px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-t em{font-style:normal;font-size:21px;font-weight:900;color:#e4e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lright{width:500px;flex-shrink:0;display:flex;flex-direction:column;gap:16px;min-height:0}
+  .lsit{display:flex;flex-direction:column;gap:6px}
+  .lsit b{font-size:28px;font-weight:900;align-self:flex-start;padding:6px 16px;border-radius:6px;border:2px solid}
+  .lsit span{font-size:17px;font-weight:700;color:#a3a7ad}
+  .lstats{flex:1;min-height:0;display:flex;padding:16px 20px;background:#101113;border-radius:10px}
+  .lstats .bars{justify-content:space-around}
+  .lstats .bar-n b{font-size:38px}.lstats .bar-n span{font-size:19px}
+  .pill.next{background:#000;border-style:dashed;border-color:#3a3d42}.pill.next b{color:#a3a7ad}
   /* ticker: independent of the pages above; scrolls right to left; league logo sticks at the left until the next league pushes it out */
   .tk{height:112px;flex-shrink:0;margin:0 -40px;background:#08080a;border-top:2px solid #2a2c30;overflow:hidden;white-space:nowrap;display:flex}
   .tk-track{display:flex;align-items:stretch;height:112px}
@@ -486,7 +527,7 @@ function itemHtml(ev, league){
     const lost = s.state === "post" && c.winner === false && s.sub !== "TIE";
     const rank = league === "cfb" && cfbRank(c) ? `<span class="tk-rank">${cfbRank(c)}</span>` : "";
     return `<img class="tk-logo" src="${esc(teamLogo(c.team))}" alt="">${rank}<span class="tk-ab ${lost ? "lose" : ""}">${esc(c.team?.abbreviation || c.team?.shortDisplayName || "TBD")}</span>` +
-           (scored ? `<span class="tk-sc ${lost ? "lose" : ""}">${esc(c.score ?? "")}</span>` : "");
+           (scored ? `<span class="tk-sc ${lost ? "lose" : ""}">${esc(typeof c.score === "object" ? c.score?.displayValue : c.score ?? "")}</span>` : "");
   };
   const tv = s.order <= 1 ? tvFor(comp, league) : [];
   const tvHtml = tv.length ? `<div class="tk-tv">${tv.map(n => `<img class="${/nhl-on-tnt/.test(n.asset) ? "invert" : STRONG_GLOW.test(n.asset) ? "strong" : ""}" src="${n.asset}" alt="${esc(n.name)}">`).join("")}</div>` : "";
@@ -587,6 +628,8 @@ async function updateTicker(){
     if (html) secs.push(html);
   });
   paint(secs);
+  // the first ticker load brings fresh game states, so rebuild the pages once with them
+  if (typeof rot !== "undefined" && !rot.tickerSeen) { rot.tickerSeen = true; buildRotation(true); }
 }
 async function tickerLoop(){
   try { await updateTicker(); } catch (e) { console.error("ticker", e); }
@@ -914,7 +957,10 @@ async function teamPages(cfg){
   if (!d) return null;
   const logo = d.logo;
   // today's game (the Gophers only show up on their game days)
-  const todayEv = d.evs.find(e => ctKey(new Date(e.date)) === todayKey() && !/POSTPONED|CANCEL/.test(evComp(e).status?.type?.name || ""));
+  let todayEv = d.evs.find(e => ctKey(new Date(e.date)) === todayKey() && !/POSTPONED|CANCEL/.test(evComp(e).status?.type?.name || ""));
+  // the ticker refreshes every 10-30 seconds, so its copy of the game has the freshest status and score
+  const fresh = todayEv && (feeds.get(cfg.league) || []).find(e => String(e.id) === String(todayEv.id));
+  if (fresh) todayEv = fresh;
   const todayState = todayEv ? (evComp(todayEv).status?.type?.state || todayEv.status?.type?.state || "pre") : null;
   const playsToday = todayEv && todayState !== "post";
   if (cfg.gameDayOnly && !playsToday) return null;
@@ -949,6 +995,8 @@ async function teamPages(cfg){
   const group = {key:cfg.key, logo, line:cfg.short, sub:d.record || "", quiet:false};
 
   // game day: preview + matchup instead of the no-games pages
+  if (playsToday) group.gameDay = true;
+  if (playsToday && todayState === "in") return livePages(cfg, d, todayEv, {base, group, logo});
   if (playsToday) return gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, stand, divNode, confNode});
 
   // quiet stretch: one short page
@@ -1151,6 +1199,156 @@ function matchupHtml(t){
   ${t.tape.length ? statBars(t.tape, t.oppAbbr, t.light, false, "SEASON AVERAGES · SHARE OF THE TWO") : `<div class="note">Season numbers are updating.</div>`}</div>${t.table.length ? tableHtml(t) : ""}</div>`;
 }
 
+// ================================================================ STEP 4: live screens
+// Each live Minnesota game takes a turn full screen: the big score, its rink, court or field with the shots
+// or the current drive, five team stats and three player cards. Several live games take turns.
+const SURFACE = {nhl:{img:"images/hockey-rink.jpg", ratio:"645 / 360", vb:"0 0 645 360"}, nba:{img:"images/basketball-court.jpg", ratio:"1200 / 555", vb:"0 0 1000 500"},
+                 nfl:{img:"images/football-field.png", ratio:"1024 / 486"}, cfb:{img:"images/football-field.png", ratio:"1024 / 486"}};
+const playTeam = p => String(p?.team?.id || p?.teamId || p?.participants?.[0]?.team?.id || "");
+function shotDots(sum, league, myId, myCol, oppCol){
+  const comp = sum?.header?.competitions?.[0];
+  const oppId = String((comp?.competitors || []).find(c => String(c.team?.id) !== myId)?.team?.id || "");
+  const out = [];
+  for (const p of sum?.plays || []) {
+    const t = playTeam(p), side = t === myId ? "mine" : t === oppId && oppId ? "opp" : "";
+    if (!side) continue;
+    const type = String(p?.type?.text || "").toLowerCase();
+    if (league === "nhl" && !["shot", "goal", "missed", "blocked"].includes(type)) continue;
+    if (league === "nba" && (!p?.shootingPlay || ![2, 3].includes(Number(p?.pointsAttempted)) || /free throw/.test(type))) continue;
+    const x = Number(p?.coordinate?.x), y = Number(p?.coordinate?.y);
+    if (!isFinite(x) || !isFinite(y)) continue;
+    if (league === "nhl" && (x < -100 || x > 100 || y < -43 || y > 43)) continue;
+    if (league === "nba" && (x < 0 || x > 50 || y < -3 || y > 47)) continue;
+    const scored = league === "nhl" ? type === "goal" : !!(p?.scoringPlay && Number(p?.scoreValue) > 0);
+    const miss = !scored && (league === "nba" || type === "missed" || type === "blocked");
+    let cx, cy;
+    if (league === "nhl") {   // Minnesota shoots at the left goal, the other team at the right
+      const ry = side === "mine" ? (x > 0 ? -y : y) : (x < 0 ? -y : y);
+      cx = 322.5 + (side === "mine" ? -1 : 1) * Math.abs(x) * 557 / 200; cy = 52 + (43 - ry) * 256 / 86;
+    } else {
+      const dist = Math.max(0, Math.min(47, y)) * 8.3;
+      cx = side === "mine" ? 110 + dist : 890 - dist; cy = 40 + x * 8.4;
+    }
+    out.push({cx, cy, side, scored, miss});
+  }
+  out.sort((a, b) => Number(a.scored) - Number(b.scored));
+  const circle = s => {
+    const col = s.side === "mine" ? myCol : oppCol;
+    if (s.scored) return `<circle cx="${s.cx.toFixed(1)}" cy="${s.cy.toFixed(1)}" r="${league === "nhl" ? 8 : 10}" fill="#f2c14e" stroke="#111" stroke-width="3"/>`;
+    return s.miss ? `<circle cx="${s.cx.toFixed(1)}" cy="${s.cy.toFixed(1)}" r="${league === "nhl" ? 5 : 7}" fill="rgba(255,255,255,.45)" stroke="${col}" stroke-width="3"/>`
+                  : `<circle cx="${s.cx.toFixed(1)}" cy="${s.cy.toFixed(1)}" r="${league === "nhl" ? 5.5 : 7.5}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  };
+  const tally = side => { const l = out.filter(s => s.side === side); return {att:l.length, made:l.filter(s => s.scored).length}; };
+  return {svg:out.map(circle).join(""), mine:tally("mine"), opp:tally("opp"), count:out.length};
+}
+// the current drive as lines on the field (football)
+const yardX = yd => 10.55 + Math.max(0, Math.min(100, yd)) * 0.789;   // the field art's goal lines sit at 10.55% and 89.45%
+function driveMarks(sum, comp){
+  const drive = sum?.drives?.current;
+  const plays = drive?.plays || [];
+  const home = (comp?.competitors || []).find(c => c.homeAway === "home"), away = (comp?.competitors || []).find(c => c.homeAway === "away");
+  const tid = String(drive?.team?.id || "");
+  const dir = tid && String(home?.team?.id) === tid ? 1 : tid && String(away?.team?.id) === tid ? -1 : 0;
+  if (!plays.length || !dir) return null;
+  const spot = p => { const e = Number(p?.yardsToEndzone); if (isFinite(e)) return dir > 0 ? 100 - e : e; const yl = Number(p?.yardLine); return isFinite(yl) ? yl : null; };
+  const kindOf = t => /penalty/i.test(t) ? "penalty" : /incompl/i.test(t) ? "incomplete" : /pass|sack|intercept/i.test(t) ? "pass" : /rush|run|scramble|fumble/i.test(t) ? "run" : /field goal|extra point|two-point/i.test(t) ? "kick" : null;
+  const rows = plays.filter(p => !/kickoff|punt|timeout|end (of )?(period|quarter|half|game)|two-minute/i.test(p?.type?.text || "")).map(p => {
+    const k = kindOf(p?.type?.text || ""), from = spot(p?.start), to = k === "kick" ? (dir > 0 ? 100 : 0) : spot(p?.end);
+    return {k, from, to, yds:k === "penalty" && from != null && to != null ? Math.round((to - from) * dir) : Number(p?.statYardage), who:(String(p?.text || "").match(/(?:to|by) ([A-Z]\.\s?[A-Za-z'-]+)/) || [])[1] || ""};
+  }).filter(p => p.k && p.from != null && p.to != null);
+  const shown = rows.filter(p => p.k !== "incomplete").slice(-6);
+  if (!shown.length) return null;
+  const col = {run:"#ffffff", pass:"#7fd3ff", kick:"#f2c14e", penalty:"#ffb347"};
+  const n = shown.length, top = 22, bottom = 78, step = n > 1 ? Math.min(14, (bottom - top) / (n - 1)) : 0;
+  const html = shown.map((p, i) => {
+    const x1 = yardX(p.from), x2 = yardX(p.to), y = top + i * step, c = col[p.k];
+    const g = isFinite(p.yds) ? p.yds : 0;
+    const label = p.k === "kick" ? "KICK" : `${p.k === "penalty" ? "PEN " : ""}${g > 0 ? "+" : ""}${g}${p.who && p.k !== "penalty" ? " " + p.who.replace(/^[A-Z]\.\s?/, "") : ""}`;
+    const left = Math.min(x1, x2), w = Math.abs(x2 - x1), toRight = x2 >= x1;
+    return `<div class="dl" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;top:${y}%;border-color:${c}"></div><span class="dd" style="left:${x2.toFixed(2)}%;top:${y}%;background:${c}"></span>` +
+           `<span class="dlab ${toRight ? "" : "l"}" style="left:${x2.toFixed(2)}%;top:${y}%;color:${c}">${esc(label)}</span>`;
+  }).join("");
+  const yards = shown.reduce((s, p) => s + (isFinite(p.yds) && p.k !== "penalty" ? p.yds : 0), 0);
+  return {html, total:rows.length, yards, teamId:tid};
+}
+const PERIOD_NAME = {nhl:["", "1ST PERIOD", "2ND PERIOD", "3RD PERIOD"], q:["", "1ST QUARTER", "2ND QUARTER", "3RD QUARTER", "4TH QUARTER"]};
+function liveClock(league, st){
+  const t = st?.type || {}, p = Number(st?.period) || 0, clock = st?.displayClock || "";
+  if (/HALFTIME/.test(t.name || "")) return "HALFTIME";
+  if (/SHOOTOUT/.test(t.name || "")) return "SHOOTOUT";
+  if (/DELAY/.test(t.name || "")) return "DELAY";
+  if (/END_PERIOD/.test(t.name || "")) return league === "nhl" && p <= 2 ? `${["", "1ST", "2ND"][p]} INTERMISSION` : `END OF ${league === "nhl" ? (PERIOD_NAME.nhl[p] || "OVERTIME") : (PERIOD_NAME.q[p] || "OVERTIME")}`;
+  const ots = league === "nhl" ? p - 3 : p - 4;
+  const name = ots >= 1 ? (ots === 1 ? "OVERTIME" : `${ord(ots).toUpperCase()} OVERTIME`) : league === "nhl" ? PERIOD_NAME.nhl[p] : PERIOD_NAME.q[p];
+  const noClock = league === "cfb" && ots >= 1;
+  return `${name || "LIVE"}${clock && !noClock ? " · " + clock : ""}`;
+}
+async function livePages(cfg, d, ev, ctx){
+  const {base, group, logo} = ctx;
+  const sum = await cached("live:" + ev.id, 8e3, () => fetchJson(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.path || cfg.league}/summary?event=${ev.id}`));
+  const comp = sum?.header?.competitions?.[0] || evComp(ev);
+  const me = (comp.competitors || []).find(c => String(c.team?.id) === cfg.id) || sideOf(ev, cfg.id);
+  const op = (comp.competitors || []).find(c => String(c.team?.id) !== cfg.id) || oppOf(ev, cfg.id);
+  const ot = op?.team || {};
+  const st = comp.status || evComp(ev).status || {};
+  const recOfC = c => (c?.record || c?.records || []).find(r => /total|overall/i.test(r.type || r.name || ""))?.summary || (c?.record || c?.records || [])[0]?.summary || "";
+  const oppCol = hexColor(ot.color, "#7d8796"), oppShort = ot.shortDisplayName || ot.name || ot.displayName || ot.location || "";
+  const a = num(scoreOf(me)), b = num(scoreOf(op));
+  const tv = tvFor(evComp(ev), cfg.league)[0];
+  const series = comp.series?.summary || evComp(ev).series?.summary || "";
+  const note = (comp.notes || evComp(ev).notes || []).map(n => n?.headline || "").join(" ");
+  const event = series ? String(note || "").replace(/presented by.*$/i, "").toUpperCase() : cfg.league === "cfb" && note ? bowlName(ev).toUpperCase() || note.toUpperCase() : "";
+  const delay = /DELAY|SUSPEND/.test(st.type?.name || "");
+  // chart
+  let surface = "", situation = "", legend = "";
+  const surf = SURFACE[cfg.league];
+  const myDot = cfg.league === "nhl" ? "#2f9a5e" : cfg.edge;
+  if (cfg.league === "nhl" || cfg.league === "nba") {
+    const ch = shotDots(sum, cfg.league, cfg.id, myDot, oppCol);
+    surface = `<svg viewBox="${surf.vb}" preserveAspectRatio="none">${ch.svg}</svg>${ch.count ? "" : `<span class="lempty">Shot locations show up here as the game goes</span>`}`;
+    const lead = a - b, word = cfg.league === "nhl" ? (lead === 1 || lead === -1 ? "1" : Math.abs(lead)) : Math.abs(lead);
+    situation = lead === 0 ? "Tied" : lead > 0 ? `${cfg.short} ${cfg.league === "nhl" ? "lead by " + word : "by " + word}` : `${oppShort} ${cfg.league === "nhl" ? "lead by " + word : "by " + word}`;
+    if (cfg.league === "nba" && st.displayClock && !/HALF|END/.test(st.type?.name || "")) situation += ` · ${st.displayClock} left in the ${ord(st.period)}`;
+    legend = `${cfg.short} shots on the left, ${oppShort} on the right · ${cfg.league === "nhl" ? "gold = goal" : "gold = made basket"}`;
+  } else {
+    const sit = comp.situation || sum?.situation || {};
+    const dm = driveMarks(sum, comp);
+    const yl = Number(sit.yardLine);
+    const home = (comp.competitors || []).find(c => c.homeAway === "home");
+    const dir = String(sit.possession || "") ? (String(home?.team?.id) === String(sit.possession) ? 1 : -1) : 0;
+    const lines = isFinite(yl) ? `<div class="lline" style="left:${yardX(yl).toFixed(2)}%;background:#3d8bff;box-shadow:0 0 10px #3d8bffcc"></div>` +
+      (dir && isFinite(Number(sit.distance)) && !/goal/i.test(sit.downDistanceText || "") ? `<div class="lline" style="left:${yardX(yl + dir * Number(sit.distance)).toFixed(2)}%;background:#ffd400;box-shadow:0 0 12px #ffd400cc"></div>` : "") : "";
+    surface = lines + (dm ? dm.html : "");
+    situation = sit.downDistanceText || sit.shortDownDistanceText || liveClock(cfg.league, st);
+    const who = dm ? (dm.teamId === cfg.id ? cfg.short : oppShort) : "";
+    legend = dm ? `${who} drive: ${dm.total} ${dm.total === 1 ? "play" : "plays"} · ${dm.yards} yds · white = run, blue = pass` : "Blue = line of scrimmage, yellow = first down";
+  }
+  const stats = sum ? lastStats(cfg, sum) : [];
+  const players = sum ? topPlayers(cfg, sum, logo, ot) : [];
+  group.sub = liveClock(cfg.league, st).replace(/ PERIOD| QUARTER/, "").replace(" · ", " ");
+  group.live = true; group.line = `MIN ${a} · ${ot.abbreviation || ""} ${b}`; group.start = Date.parse(ev.date);
+  const page = {grp:cfg.key, kind:"live", id:ev.id, w:PAGE_WEIGHT.liveGame, league:cfg.league, tint:cfg.tint, edge:cfg.edge, light:cfg.light, oppTint:hexColor(ot.color, "#1d1f24"),
+    aLogo:logo, aName:cfg.short, aRec:series ? "" : recOfC(me) || d.record, aScore:scoreOf(me), bScore:scoreOf(op), bLogo:teamLogo(ot), bName:oppShort, bRec:series ? "" : recOfC(op),
+    event:event || (series ? "" : ""), seriesLine:series, status:(delay ? "● " : "● LIVE · ") + liveClock(cfg.league, st), statusC:delay ? "#ffb347" : "#ff6b6b", tv,
+    surfaceImg:surf.img, ratio:surf.ratio, surface, situation, legend, stats, players, oppAbbr:ot.abbreviation || "", chipBg:cfg.tint, chipBd:cfg.edge};
+  return {group, pages:[page]};
+}
+function liveHtml(t){
+  const seriesA = t.seriesLine ? `<span>${esc(t.seriesLine)}</span>` : `<span>${esc(t.aRec)}</span>`;
+  return `<div class="lband" style="background:linear-gradient(100deg, ${t.tint} 0%, #101113 45%, #101113 55%, ${t.oppTint}55 100%)">
+  <div class="lb-side"><img src="${esc(t.aLogo)}" alt=""><div><b>${esc(t.aName)}</b>${seriesA}</div></div>
+  <div class="lb-mid">${t.event ? `<span class="lb-ev">${esc(t.event)}</span>` : ""}<span class="lb-score ${t.event ? "sm" : ""}">${esc(t.aScore)}<i> – </i>${esc(t.bScore ?? "")}</span>
+    <div class="lb-st"><span style="color:${t.statusC}">${esc(t.status)}</span>${t.tv ? tvImgs([t.tv], 34) : ""}</div></div>
+  <div class="lb-side r"><div><b>${esc(t.bName)}</b><span>${esc(t.bRec)}</span></div><img src="${esc(t.bLogo)}" alt=""></div>
+</div>
+<div class="lmain">
+  <div class="lleft"><div class="lsurf-wrap"><div class="lsurf" style="aspect-ratio:${t.ratio};background-image:url('${t.surfaceImg}')">${t.surface}</div></div>
+    <div class="lplayers">${t.players.map(p => `<div class="lp" style="border-top-color:${p.edge}">${badge(p)}<div class="lp-t"><span style="color:${p.light}">${esc(p.k)}</span><b>${esc(p.name)}</b><em>${esc(p.line)}</em></div></div>`).join("")}</div></div>
+  <div class="lright"><div class="lsit"><b style="background:${t.chipBg};border-color:${t.chipBd}">${esc(t.situation)}</b><span>${esc(t.legend)}</span></div>
+    <div class="lstats">${t.stats.length ? statBars(t.stats, t.oppAbbr, t.light) : `<div class="note">Team stats are updating.</div>`}</div></div>
+</div>`;
+}
+
 // ---------------------------------------------------------------- college football playoff
 const cfbNote = ev => (evComp(ev).notes || []).map(n => n?.headline || "").join(" ");
 const cfbSeed = c => { const r = Number(c?.curatedRank?.current); return r >= 1 && r <= 12 ? r : null; };
@@ -1299,22 +1497,33 @@ async function cfbPages(){
 const rot = {pages:[], groups:[], i:0, start:0, rendered:-1, building:false};
 function durations(pages){
   if (SECS_OVERRIDE) return pages.map(() => SECS_OVERRIDE);
+  if (pages.some(p => p.kind === "live")) return pages.map(p => p.kind === "live" ? 40 : 20);   // live turns: 40 s each, around and around
   const total = pages.reduce((s, p) => s + p.w, 0) || 1;
   return pages.map(p => Math.max(10, Math.min(45, SLOT_SECONDS * p.w / total)));
 }
-async function buildRotation(){
-  if (rot.building) return; rot.building = true;
+async function buildRotation(force){
+  // every 15 seconds on game days (to catch the start and every score), every 5 minutes otherwise
+  if (!force && !rot.gameDay && Date.now() - (rot.lastBuild || 0) < 5 * 60e3) return;
+  if (rot.building) return; rot.building = true; rot.lastBuild = Date.now();
   try {
     const parts = await Promise.all([...TEAM_CFG.map(c => teamPages(c).catch(e => { console.warn(c.key, e); return null; })), cfbPages().catch(e => { console.warn("cfb", e); return null; })]);
     const ok = parts.filter(Boolean);
     if (!ok.length) return;
     const keep = rot.pages[rot.i] ? rot.pages[rot.i].grp + ":" + rot.pages[rot.i].kind : null;
     // teams playing today go first, earliest game first; the rest keep their usual order
-    const sorted = ok.map((p, i) => ({p, i})).sort((a, b) => (a.p.group.gameDay ? 0 : 1) - (b.p.group.gameDay ? 0 : 1) || (a.p.group.start || 0) - (b.p.group.start || 0) || a.i - b.i).map(x => x.p);
+    let sorted = ok.map((p, i) => ({p, i})).sort((a, b) => (a.p.group.gameDay ? 0 : 1) - (b.p.group.gameDay ? 0 : 1) || (a.p.group.start || 0) - (b.p.group.start || 0) || a.i - b.i).map(x => x.p);
     const gd = sorted.filter(p => p.group.gameDay);
     gd.forEach((p, i) => p.pages.forEach(pg => { if (pg.kind === "pre" && gd.length > 1 && !pg.live) pg.tag = `${pg.tag} · ${i + 1} OF ${gd.length}`; }));
     const firstStart = gd.length ? Math.min(...gd.map(p => p.group.start)) : 0;
-    document.getElementById("h1").textContent = gd.length ? (ctParts(new Date(firstStart)).h >= 17 ? "Tonight in Minnesota" : "Today in Minnesota") : "No games today";
+    const liveNow = sorted.filter(p => p.group.live);
+    rot.live = liveNow.length > 0;
+    rot.gameDay = gd.length > 0;
+    if (rot.live) {
+      // while Minnesota games are live, only the live games take turns; later games today wait as dashed pills
+      gd.filter(p => !p.group.live).forEach(p => { p.group.next = true; p.pages = []; });
+      sorted = [...liveNow, ...gd.filter(p => !p.group.live)];
+    }
+    document.getElementById("h1").textContent = rot.live ? "Live now" : gd.length ? (ctParts(new Date(firstStart)).h >= 17 ? "Tonight in Minnesota" : "Today in Minnesota") : "No games today";
     rot.groups = sorted.map(p => p.group);
     rot.pages = sorted.flatMap(p => p.pages);
     rot.secs = durations(rot.pages);
@@ -1325,6 +1534,7 @@ async function buildRotation(){
   } finally { rot.building = false; }
 }
 function pageHtml(p){
+  if (p.kind === "live") return liveHtml(p);
   if (p.kind === "bracket") return cfbBand(p.sub, p.gophers) + `<div class="body"><div class="card col grow brk">${bracketHtml(p.b)}</div></div>`;
   if (p.kind === "week") return cfbBand(p.sub, p.gophers) + `<div class="body"><div class="wks">${p.wk.games.map(ev => weekCard(ev, p.b, p.wk.r)).join("")}</div></div>`;
   return bandHtml(p) + (p.kind === "A" ? pageA(p) : p.kind === "race" ? raceHtml(p) : p.kind === "idle" ? idleHtml(p) : p.kind === "pre" ? previewHtml(p) : p.kind === "mu" ? matchupHtml(p) : pageB(p));
@@ -1343,7 +1553,7 @@ function renderPills(){
   document.getElementById("hdr").classList.toggle("many", rot.groups.length > 4);
   document.getElementById("pills").innerHTML = rot.groups.map(g => {
     const on = cur && cur.grp === g.key;
-    return `<div class="pill ${on ? "on" : ""} ${g.quiet ? "quiet" : ""}" data-g="${g.key}"><img src="${esc(g.logo)}" alt=""><b>${esc(g.line)}</b><span>${esc(g.sub)}</span><i class="prog"></i></div>`;
+    return `<div class="pill ${on ? "on" : ""} ${g.quiet ? "quiet" : ""} ${g.next ? "next" : ""}" data-g="${g.key}"><img src="${esc(g.logo)}" alt=""><b>${esc(g.line)}</b><span>${esc(g.sub)}</span><i class="prog"></i></div>`;
   }).join("");
 }
 function tickPills(){
@@ -1363,8 +1573,8 @@ function rotTick(){
 // every time the page comes back on the TV, the rotation starts from the top
 document.addEventListener("visibilitychange", () => { if (!document.hidden && rot.pages.length) { rot.i = 0; rot.start = Date.now(); renderPage(true); } });
 function startPages(){
-  buildRotation();
-  setInterval(buildRotation, 5 * 60e3);
+  buildRotation(true);
+  setInterval(() => buildRotation(false), 15e3);
   setInterval(rotTick, 250);
 }
 
