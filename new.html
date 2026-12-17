@@ -331,7 +331,13 @@ function sortGames(list, league){
 
 // ---------------------------------------------------------------- ticker motion (same behaviour as the current site: 75 px/s, resumes where it left off)
 const RESUME_KEY = "mnsc:ticker-resume-v2";
-const motion = {offset:0, last:0, started:false, cycle:0, saved:0};
+const motion = {offset:0, last:0, started:false, cycle:0, saved:0, perCopy:0, measured:0};
+// The loop length is where the second copy starts. It is re-measured as logos finish loading (TV logos have no fixed width),
+// so the ticker always runs all the way through before it repeats.
+function measureCycle(){
+  const second = track.children[motion.perCopy];
+  if (motion.perCopy && second) motion.cycle = second.offsetLeft;
+}
 const tk = document.getElementById("tk"), track = document.getElementById("tk-track");
 function itemAtLeft(){
   const x = motion.offset + 140;
@@ -349,6 +355,7 @@ function startMotion(){
   const frame = (t) => {
     const dt = motion.last ? Math.min(50, t - motion.last) : 0; motion.last = t;
     if (motion.cycle > 0) {
+      if (t - motion.measured > 500) { motion.measured = t; measureCycle(); ensureCopies(); }
       motion.offset = (motion.offset + dt * 75 / 1000) % motion.cycle;
       tk.scrollLeft = motion.offset;
       if (t - motion.saved > 3000) { motion.saved = t; saveResume(); }
@@ -357,26 +364,35 @@ function startMotion(){
   };
   requestAnimationFrame(frame);
 }
+// enough copies that the screen is always full, however short today's list is
+function ensureCopies(){
+  if (!motion.one || !motion.cycle) return;
+  while (track.scrollWidth < motion.cycle + 1920 * 2) track.insertAdjacentHTML("beforeend", motion.one);
+}
 let resumed = false;
 function paint(sections){
   if (!sections.length) {
-    track.innerHTML = `<div class="tk-empty">No games today</div>`; motion.cycle = 0; tk.scrollLeft = 0; return;
+    track.innerHTML = `<div class="tk-empty">No games today</div>`; motion.cycle = 0; motion.one = ""; motion.perCopy = 0; tk.scrollLeft = 0; return;
   }
   // keep the viewer's place when fresh scores arrive
+  // (by the game at the left edge, or by the league section when a league logo is passing, so a refresh never jumps back to the start)
   let anchor = itemAtLeft();
   let anchorInfo = anchor ? {league:anchor.parentElement.dataset.league, game:anchor.dataset.game, dx:motion.offset - (anchor.offsetLeft + anchor.parentElement.offsetLeft)} : null;
+  if (!anchorInfo) {
+    const sec = [...track.children].find(el => el.offsetLeft <= motion.offset && el.offsetLeft + el.offsetWidth > motion.offset);
+    if (sec && sec.dataset.league) anchorInfo = {league:sec.dataset.league, game:null, dx:motion.offset - sec.offsetLeft};
+  }
   if (!resumed) { resumed = true; const s = loadResume(); if (s) anchorInfo = {league:s.league, game:s.game, dx:-140}; }
   const one = sections.join("");
-  track.innerHTML = one;
-  motion.cycle = [...track.children].reduce((sum, el) => sum + el.offsetWidth, 0);
-  const copies = Math.max(2, Math.ceil(1920 / Math.max(1, motion.cycle)) + 1);
-  track.innerHTML = Array(copies).fill(one).join("");
+  motion.one = one; motion.perCopy = sections.length;
+  track.innerHTML = Array(3).fill(one).join("");
+  measureCycle(); ensureCopies();
   let off = 0;
   if (anchorInfo) {
     const sec = track.querySelector(`.tk-sec[data-league="${anchorInfo.league}"]`);
-    const it = sec && sec.querySelector(`.tk-item[data-game="${CSS.escape(anchorInfo.game)}"]`);
+    const it = sec && anchorInfo.game && sec.querySelector(`.tk-item[data-game="${CSS.escape(anchorInfo.game)}"]`);
     if (it) off = it.offsetLeft + sec.offsetLeft + anchorInfo.dx;
-    else if (sec) off = sec.offsetLeft;
+    else if (sec) off = sec.offsetLeft + Math.max(0, Math.min(anchorInfo.game ? 0 : anchorInfo.dx, sec.offsetWidth - 1));
   }
   motion.offset = ((off % motion.cycle) + motion.cycle) % motion.cycle;
   tk.scrollLeft = motion.offset;
