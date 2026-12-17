@@ -744,12 +744,39 @@ function gamePhoto(cfg, sum){
   if (!ok.length) return null;
   const top = Math.max(...ok.map(c => c.s)), best = ok.filter(c => c.s === top);
   const pick = best[Math.floor(PHOTO_SEED * best.length)];
-  const out = {src:pick.src.replace(/^http:/, "https:"), pos:"50% 38%"};
+  const out = {src:pick.src.replace(/^http:/, "https:"), pos:"50% 38%", credit:"PHOTO · ESPN"};
   if (gid) gamePhotoMemo.set(gid, out);
   return out;
 }
+// ---------------------------------------------------------------- photos from the teams' own galleries
+// photos.json sits next to this page. A GitHub job refreshes it every 20 minutes from the galleries on
+// nhl.com/wild, nba.com/timberwolves and vikings.com. Those are the first choice; ESPN's stills are the backup.
+let teamPhotos = null, teamPhotosAt = 0;
+async function loadTeamPhotos(){
+  if (Date.now() - teamPhotosAt < 10 * 60e3) return;
+  teamPhotosAt = Date.now();
+  try { const r = await fetch(`photos.json?t=${Math.floor(Date.now() / 600e3)}`, {cache:"no-store"}); if (r.ok) teamPhotos = await r.json(); } catch {}
+}
+const galleryMemo = new Map();
+function galleryPhoto(cfg, ev){
+  const team = teamPhotos?.teams?.[cfg.key];
+  if (!team || !ev) return null;
+  const start = Date.parse(ev.date), day = ctKey(new Date(ev.date));
+  const opp = oppOf(ev, cfg.id)?.team || {};
+  const words = [opp.name, opp.shortDisplayName, opp.location, opp.abbreviation].filter(Boolean).map(w => String(w).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const g = (team.galleries || []).find(g => {
+    if (g.day) return g.day.replace(/-/g, "") === day;   // the gallery is named after the game's date
+    const t = Date.parse(g.posted || "");               // otherwise: posted soon after the game, and names the other team
+    if (!(t > start - 6 * 3600e3 && t < start + 4 * 864e5)) return false;
+    const text = `${g.slug} ${g.title}`.toLowerCase().replace(/-/g, " ");
+    return words.some(w => new RegExp(`\\b${w}\\b`).test(text));
+  });
+  if (!g?.photos?.length) return null;
+  if (!galleryMemo.has(g.url)) galleryMemo.set(g.url, g.photos[Math.floor(PHOTO_SEED * g.photos.length)]);   // a new pick only when the page reloads
+  return {src:galleryMemo.get(g.url).src, pos:"50% 30%", credit:team.credit || ""};
+}
 // the photo for a page: the game photo when there is one, the team's own photo when there isn't (or if it fails to load)
-const withGamePhoto = (photo, gp) => gp ? [gp.src, gp.pos, photo[0] || "", "PHOTO · ESPN"] : [photo[0], photo[1], "", ""];
+const withGamePhoto = (photo, gp) => gp ? [gp.src, gp.pos, photo[0] || "", gp.credit || ""] : [photo[0], photo[1], "", ""];
 const phImg = (t, style = "") => `<img class="ph" src="${esc(t.photo)}" alt=""${t.fb ? ` data-fb="${esc(t.fb)}" data-fbpos="${esc(t.fbPos || "")}"` : ""} style="object-position:${t.pos}${style}">${t.credit ? `<span class="credit">${esc(t.credit)}</span>` : ""}`;
 const CFB_LOGO = "images/cfb.svg";
 
@@ -1114,8 +1141,9 @@ async function teamPages(cfg){
   if (playsToday) group.gameDay = true;
   if (playsToday && todayState === "in") return livePages(cfg, d, todayEv, {base, group, logo, series, gameN});
   if (playsToday) {
-    const lastSum = d.last ? await gameSummary(cfg, d.last.id).catch(() => null) : null;
-    const r = await gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, gp:gamePhoto(cfg, lastSum), stand, divNode, confNode});
+    let gp = galleryPhoto(cfg, d.last);
+    if (!gp && d.last) gp = gamePhoto(cfg, await gameSummary(cfg, d.last.id).catch(() => null));
+    const r = await gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, gp, stand, divNode, confNode});
     if (series && gameN) {
       r.pages.forEach(pg => { if (!pg.live) pg.midLabel = pg.midLabel.replace(/^(TONIGHT|TODAY)/, `$1 · GAME ${gameN}`); });
       r.pages[0].tag = r.pages[0].live ? r.pages[0].tag : `${r.pages[0].tag} · GAME ${gameN}`;
@@ -1142,14 +1170,14 @@ async function teamPages(cfg){
     const extra = (st.match(/(\d?OT|SO)/) || [])[1];
     const venue = sum?.gameInfo?.venue?.fullName || evComp(last).venue?.fullName || "";
     const verb = res === "W" ? "beat the" : res === "L" ? "fall to the" : "tie the";
-    const gp = withGamePhoto(photo, gamePhoto(cfg, sum));
+    const gp = withGamePhoto(photo, galleryPhoto(cfg, last) || gamePhoto(cfg, sum));
     pa = {...base, kind:"A", w:PAGE_WEIGHT.lastGame, photo:gp[0], pos:gp[1], fb:gp[2], fbPos:photo[1], credit:gp[3], lastDay:pastLabel(last.date), us, them, oppLogo:teamLogo(lastOpp?.team), oppAbbr:lastOpp?.team?.abbreviation || "",
       lastHead:`${cfg.short} ${verb} ${oppShort}`, lastSub:[extra ? (extra === "SO" ? "In a shootout" : extra === "OT" ? "In overtime" : `In ${extra.replace("OT", " overtimes")}`) : "", venue].filter(Boolean).join(" · "),
       stats:sum ? lastStats(cfg, sum) : [], perf:sum ? topPlayers(cfg, sum, logo, lastOpp?.team) : []};
   }
 
   if (finalInfo) {
-    pa = finalPage(cfg, todayEv, finalInfo.sum, finalInfo.ended, {base, logo, photo, gp:gamePhoto(cfg, finalInfo.sum)});
+    pa = finalPage(cfg, todayEv, finalInfo.sum, finalInfo.ended, {base, logo, photo, gp:galleryPhoto(cfg, todayEv) || gamePhoto(cfg, finalInfo.sum)});
     Object.assign(group, {final:true, line:pa.line, sub:"FINAL", start:Date.parse(todayEv.date)});
     if (cfg.gameDayOnly) return {group, pages:[pa]};
   }
@@ -1818,6 +1846,7 @@ async function buildRotation(force){
   if (!force && !rot.gameDay && Date.now() - (rot.lastBuild || 0) < 5 * 60e3) return;
   if (rot.building) return; rot.building = true; rot.lastBuild = Date.now();
   try {
+    await loadTeamPhotos();
     const parts = await Promise.all([...TEAM_CFG.map(c => teamPages(c).catch(e => { console.warn(c.key, e); return null; })), cfbPages().catch(e => { console.warn("cfb", e); return null; })]);
     const ok = parts.filter(Boolean);
     if (!ok.length) return;
