@@ -266,6 +266,24 @@
   .lstats .bars{justify-content:space-around}
   .lstats .bar-n b{font-size:38px}.lstats .bar-n span{font-size:19px}
   .pill.next{background:#000;border-style:dashed;border-color:#3a3d42}.pill.next b{color:#a3a7ad}
+  /* score alert card and FINAL page */
+  #alert{position:absolute;right:40px;bottom:140px;z-index:20;pointer-events:none}
+  .al{position:relative;width:720px;display:flex;overflow:hidden;border-radius:16px;border:3px solid #f2c14e;box-shadow:0 0 0 1px #000,0 12px 40px rgba(0,0,0,.7),0 0 50px rgba(242,193,78,.35);animation:alIn 8s ease-in-out forwards}
+  .al .badge{width:170px;height:200px}
+  .al .badge .b-logo{right:-34px;top:-24px;width:240px;height:240px;opacity:.5}
+  .al-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:16px 24px}
+  .al-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .al-h b{font-size:50px;font-weight:900;line-height:1;letter-spacing:2px;color:#f2c14e;text-shadow:0 0 18px rgba(242,193,78,.5);white-space:nowrap}
+  .al-h span{font-size:18px;font-weight:900;letter-spacing:2px;color:#ff6b6b;white-space:nowrap}
+  .al-t strong{font-size:32px;font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .al-t em{font-style:normal;font-size:18px;font-weight:700;color:#cdd0d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .al-s{display:flex;align-items:center;gap:12px;margin-top:4px;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+  .al-s img{width:42px;height:42px;object-fit:contain}.al-s i{font-style:normal;color:#5d6066}.al-s .o{color:#cdd0d4}
+  .al-bar{position:absolute;left:0;bottom:0;height:4px;background:#f2c14e;animation:alBar 8s linear forwards}
+  @keyframes alIn{0%{transform:translateX(120%);opacity:0}8%{transform:translateX(0);opacity:1}92%{transform:translateX(0);opacity:1}100%{transform:translateX(120%);opacity:0}}
+  @keyframes alBar{from{width:100%}to{width:0}}
+  .lband.fin{border-color:#f2c14e}
+  .pill.final span{color:#f2c14e}
   /* ticker: independent of the pages above; scrolls right to left; league logo sticks at the left until the next league pushes it out */
   .tk{height:112px;flex-shrink:0;margin:0 -40px;background:#08080a;border-top:2px solid #2a2c30;overflow:hidden;white-space:nowrap;display:flex}
   .tk-track{display:flex;align-items:stretch;height:112px}
@@ -301,6 +319,7 @@
 
   <div class="main" id="main"><div class="loading">Loading the latest numbers…</div></div>
 
+  <div id="alert"></div>
   <div class="tk" id="tk"><div class="tk-track" id="tk-track"></div></div>
 </div>
 
@@ -963,7 +982,21 @@ async function teamPages(cfg){
   if (fresh) todayEv = fresh;
   const todayState = todayEv ? (evComp(todayEv).status?.type?.state || todayEv.status?.type?.state || "pre") : null;
   const playsToday = todayEv && todayState !== "post";
-  if (cfg.gameDayOnly && !playsToday) return null;
+  // a game that ended in the last 30 minutes gets the FINAL page
+  let finalInfo = null;
+  if (todayEv && todayState === "post") {
+    const fsum = await gameSummary(cfg, todayEv.id, 60e3);
+    const ended = endedAtFor(todayEv, fsum);
+    if (fsum && NOW() - ended < FINAL_MINUTES * 60e3) finalInfo = {sum:fsum, ended};
+    const seen = alertState.base.get(String(todayEv.id));
+    if (seen?.so && !document.hidden) {   // one card when a shootout ends with a Minnesota win
+      const fc = fsum?.header?.competitions?.[0];
+      const mine = num(scoreOf((fc?.competitors || []).find(c => String(c.team?.id) === cfg.id))), theirs = num(scoreOf((fc?.competitors || []).find(c => String(c.team?.id) !== cfg.id)));
+      if (mine > theirs) { const c = scoreCard(cfg, todayEv, fsum, mine, theirs, fc?.status); queueAlert({...c, kind:"WIN!", name:`${cfg.short} win in a shootout`, line:"", head:"", clock:"FINAL/SO"}); }
+      seen.so = false;
+    }
+  }
+  if (cfg.gameDayOnly && !playsToday && !finalInfo) return null;
   const [leaders, stand] = await Promise.all([leadersFor(cfg, logo).catch(() => []), cfg.league === "cfb" ? null : standings(cfg)]);
   const photo = cfg.photos.length ? cfg.photos[PHOTO_PICK % cfg.photos.length] : [null, ""];
   // standings
@@ -1000,7 +1033,7 @@ async function teamPages(cfg){
   if (playsToday) return gameDayPages(cfg, d, todayEv, {base, group, leaders, logo, photo, stand, divNode, confNode});
 
   // quiet stretch: one short page
-  if (isQuiet(d)) {
+  if (isQuiet(d) && !finalInfo) {
     group.quiet = true; group.sub = next ? "BREAK" : "OFF";
     const days = next ? Math.ceil((Date.parse(next.date) - NOW()) / 864e5) : null;
     const page = {...base, kind:"idle", w:PAGE_WEIGHT.quietTeam, photo:photo[0], pos:photo[1], leaders,
@@ -1020,6 +1053,12 @@ async function teamPages(cfg){
     pa = {...base, kind:"A", w:PAGE_WEIGHT.lastGame, photo:photo[0], pos:photo[1], lastDay:pastLabel(last.date), us, them, oppLogo:teamLogo(lastOpp?.team), oppAbbr:lastOpp?.team?.abbreviation || "",
       lastHead:`${cfg.short} ${verb} ${oppShort}`, lastSub:[extra ? (extra === "SO" ? "In a shootout" : extra === "OT" ? "In overtime" : `In ${extra.replace("OT", " overtimes")}`) : "", venue].filter(Boolean).join(" · "),
       stats:sum ? lastStats(cfg, sum) : [], perf:sum ? topPlayers(cfg, sum, logo, lastOpp?.team) : []};
+  }
+
+  if (finalInfo) {
+    pa = finalPage(cfg, todayEv, finalInfo.sum, finalInfo.ended, {base, logo, photo});
+    Object.assign(group, {final:true, line:pa.line, sub:"FINAL", start:Date.parse(todayEv.date)});
+    if (cfg.gameDayOnly) return {group, pages:[pa]};
   }
 
   // page B: season (or the Vikings' playoff race in December and January)
@@ -1299,6 +1338,7 @@ async function livePages(cfg, d, ev, ctx){
   const note = (comp.notes || evComp(ev).notes || []).map(n => n?.headline || "").join(" ");
   const event = series ? String(note || "").replace(/presented by.*$/i, "").toUpperCase() : cfg.league === "cfb" && note ? bowlName(ev).toUpperCase() || note.toUpperCase() : "";
   const delay = /DELAY|SUSPEND/.test(st.type?.name || "");
+  observeScore(cfg, ev, sum, a, b, st);   // pops up the score alert when Minnesota scores while this is on screen
   // chart
   let surface = "", situation = "", legend = "";
   const surf = SURFACE[cfg.league];
@@ -1346,6 +1386,107 @@ function liveHtml(t){
     <div class="lplayers">${t.players.map(p => `<div class="lp" style="border-top-color:${p.edge}">${badge(p)}<div class="lp-t"><span style="color:${p.light}">${esc(p.k)}</span><b>${esc(p.name)}</b><em>${esc(p.line)}</em></div></div>`).join("")}</div></div>
   <div class="lright"><div class="lsit"><b style="background:${t.chipBg};border-color:${t.chipBd}">${esc(t.situation)}</b><span>${esc(t.legend)}</span></div>
     <div class="lstats">${t.stats.length ? statBars(t.stats, t.oppAbbr, t.light) : `<div class="note">Team stats are updating.</div>`}</div></div>
+</div>`;
+}
+
+// ================================================================ STEP 5: score alerts and the FINAL page
+// Score alerts: a small card slides in at the bottom right for 8 seconds when Minnesota scores (goals, touchdowns,
+// field goals). Only for scores that happen while this page is on the TV. No catch-up alerts after the page comes back,
+// none for shootout attempts or overturned scores, none for the other team, and none for every basketball bucket.
+const alertState = {base:new Map(), queue:[], showing:false};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) alertState.base.clear(); });   // back on screen: start fresh, no catch-up
+function observeScore(cfg, ev, sum, a, b, st){
+  const prev = alertState.base.get(String(ev.id));
+  const so = /SHOOTOUT/.test(st?.type?.name || "");
+  alertState.base.set(String(ev.id), {a, b, so});
+  if (!prev || document.hidden || cfg.league === "nba" || so) return;   // first look, off screen, a basket, or a shootout attempt
+  if (a > prev.a) { const card = scoreCard(cfg, ev, sum, a, b, st); if (card) queueAlert(card); }
+}
+function headFor(sum, teamId, name){
+  const p = boxPlayers(sum, teamId).find(x => x.name && name && x.name.toLowerCase() === name.toLowerCase());
+  return p?.head || "";
+}
+function scoreCard(cfg, ev, sum, a, b, st){
+  const comp = sum?.header?.competitions?.[0] || evComp(ev);
+  const op = (comp.competitors || []).find(c => String(c.team?.id) !== cfg.id);
+  const logo = teamLogo((comp.competitors || []).find(c => String(c.team?.id) === cfg.id)?.team) || "";
+  const base = {cfg, logo, oppLogo:teamLogo(op?.team), oppAbbr:op?.team?.abbreviation || "", a, b, clock:liveClock(cfg.league, st).replace(/ PERIOD| QUARTER/, "")};
+  if (cfg.league === "nhl") {
+    const g = (sum?.plays || []).filter(p => p.scoringPlay && playTeam(p) === cfg.id).at(-1);
+    if (!g) return {...base, kind:"GOAL!", name:cfg.short + " score", line:"", head:""};
+    const text = String(g.text || "");
+    const name = (g.participants?.[0]?.athlete?.displayName) || ((text.match(/^([^(]+?)\s*\(/) || [])[1] || "").replace(/\s+Goal$/i, "");
+    const num = (text.match(/\((\d+)\)/) || [])[1];
+    const assists = (text.match(/[Aa]ssists?:\s*(.+)$/) || [])[1];
+    const line = [num ? `${ord(num)} goal of the season` : "", assists ? "Assists: " + assists.replace(/\s*\(\d+\)/g, "").trim() : "Unassisted"].filter(Boolean).join(" · ");
+    return {...base, kind:"GOAL!", name, line, head:headFor(sum, cfg.id, name)};
+  }
+  const sp = (sum?.scoringPlays || []).filter(p => String(p.team?.id) === cfg.id).at(-1);
+  const type = String(sp?.type?.text || "");
+  const text = String(sp?.text || "");
+  const kind = /touchdown/i.test(type) ? "TOUCHDOWN!" : /field goal/i.test(type) ? "FIELD GOAL" : /safety/i.test(type) ? "SAFETY" : "SCORE!";
+  const name = (text.match(/^([A-Z][\w.'-]*(?: [A-Z][\w.'-]*)+)/) || [])[1] || "";
+  const detail = text.slice(name.length).replace(/\s*\(.*\)\s*$/, "").trim()
+    .replace(/^(\d+) Yd pass from (.+)$/i, "$1-yard catch from $2").replace(/^(\d+) Yd (run|rush)$/i, "$1-yard run").replace(/^(\d+) Yd Field Goal$/i, "$1-yard field goal")
+    .replace(/^(\d+) Yd (interception|fumble) return$/i, "$1-yard $2 return");
+  return {...base, kind, name:name || cfg.short, line:detail, head:headFor(sum, cfg.id, name)};
+}
+function queueAlert(c){ alertState.queue.push(c); if (!alertState.showing) nextAlert(); }
+function nextAlert(){
+  const c = alertState.queue.shift();
+  const box = document.getElementById("alert");
+  if (!c) { alertState.showing = false; box.innerHTML = ""; return; }
+  alertState.showing = true;
+  const p = {head:c.head, logo:c.logo, color:c.cfg.color};
+  box.innerHTML = `<div class="al" style="background:linear-gradient(110deg, ${c.cfg.color} 0%, #101113 55%)">${badge(p)}
+  <div class="al-t"><div class="al-h"><b>${esc(c.kind)}</b><span>${esc(c.clock)}</span></div><strong>${esc(c.name)}</strong><em>${esc(c.line)}</em>
+    <div class="al-s"><img src="${esc(c.logo)}" alt=""><span>MIN ${esc(c.a)}</span><i>–</i><span class="o">${esc(c.b)} ${esc(c.oppAbbr)}</span><img src="${esc(c.oppLogo)}" alt=""></div></div><i class="al-bar"></i></div>`;
+  setTimeout(nextAlert, 8600);   // 8 seconds on screen, then the next one if two came close together
+}
+
+// FINAL page: a Minnesota game that just ended stays in the rotation for 30 minutes from the moment it ended.
+// The end time is saved on the TV, so reloads and new slots don't reset it.
+const FINAL_MINUTES = 30;
+function endedAtFor(ev, sum){
+  const key = "mnsc:final:" + ev.id;
+  try { const s = localStorage.getItem(key); if (s) return Number(s); } catch (e) {}
+  const plays = [...(sum?.plays || []), ...(sum?.drives?.previous || []).flatMap(d => d.plays || [])];
+  const wall = plays.map(p => Date.parse(p.wallclock || "")).filter(isFinite);
+  let t = wall.length ? Math.max(...wall) : NOW();
+  if (t > NOW()) t = NOW();
+  try { localStorage.setItem(key, String(t)); } catch (e) {}
+  return t;
+}
+function finalPage(cfg, ev, sum, ended, ctx){
+  const {base, logo, photo} = ctx;
+  const comp = sum?.header?.competitions?.[0] || evComp(ev);
+  const me = (comp.competitors || []).find(c => String(c.team?.id) === cfg.id) || sideOf(ev, cfg.id);
+  const op = (comp.competitors || []).find(c => String(c.team?.id) !== cfg.id) || oppOf(ev, cfg.id);
+  const ot = op?.team || {};
+  const a = scoreOf(me), b = scoreOf(op), res = num(a) > num(b) ? "W" : num(a) < num(b) ? "L" : "T";
+  const oppShort = ot.shortDisplayName || ot.name || ot.displayName || "";
+  const short = String(comp.status?.type?.shortDetail || evComp(ev).status?.type?.shortDetail || "").toUpperCase();
+  const extra = (short.match(/(\d?OT|SO)/) || [])[1];
+  const venue = sum?.gameInfo?.venue?.fullName || evComp(ev).venue?.fullName || "";
+  const recOfC = c => (c?.record || c?.records || []).find(r => /total|overall/i.test(r.type || r.name || ""))?.summary || (c?.record || c?.records || [])[0]?.summary || "";
+  const verb = res === "W" ? "beat the" : res === "L" ? "fall to the" : "tie the";
+  const tv = tvFor(evComp(ev), cfg.league)[0];
+  return {...base, grp:cfg.key, kind:"final", w:PAGE_WEIGHT.justEnded, ended, photo:photo[0], pos:photo[1], art:!photo[0],
+    aLogo:logo, aName:cfg.short, aRec:recOfC(me), aScore:a, bScore:b, bLogo:teamLogo(ot), bName:oppShort, bRec:recOfC(op), oppTint:hexColor(ot.color, "#1d1f24"),
+    status:`FINAL${extra ? "/" + extra : ""} · ${ctTime(ended)}`, statusC:"#f2c14e", tv, event:"",
+    lastHead:`${cfg.short} ${verb} ${oppShort}`, lastSub:[extra ? (extra === "SO" ? "In a shootout" : extra === "OT" ? "In overtime" : `In ${extra.replace("OT", " overtimes")}`) : "", venue].filter(Boolean).join(" · "),
+    oppAbbr:ot.abbreviation || "", stats:lastStats(cfg, sum), perf:topPlayers(cfg, sum, logo, ot), line:`MIN ${a} · ${ot.abbreviation || ""} ${b}`};
+}
+function finalHtml(t){
+  const mins = Math.max(0, Math.round((NOW() - t.ended) / 60000));
+  const ago = mins < 1 ? "JUST NOW" : `${mins} ${mins === 1 ? "MINUTE" : "MINUTES"} AGO`;
+  const band = liveHtml({...t, tint:t.tint, surface:"", players:[], stats:[]}).split('<div class="lmain">')[0].replace('<div class="lband"', '<div class="lband fin"');
+  const pic = t.art ? `<div class="art" style="background:radial-gradient(circle at 50% 38%, ${t.edge} 0%, ${t.tint} 55%, #0a0a0b 100%)"><img src="${esc(t.aLogo)}" alt=""></div>`
+                    : `<img class="ph" src="${t.photo}" alt="" style="object-position:${t.pos}">`;
+  const perf = t.perf.length ? t.perf.map(p => `<div class="perf" style="border-top-color:${p.edge}">${badge(p, 150)}<div class="perf-t"><span style="color:${p.light}">${esc(p.k)}</span><b>${esc(p.name)}</b><em>${esc(p.line)}</em></div></div>`).join("") : `<div class="note">Player stats are updating.</div>`;
+  return band + `<div class="body">
+  <div class="photo">${pic}<div class="shade"></div><span class="tag">FINAL · ${ago}</span><div class="ph-cap"><b>${esc(t.lastHead)}</b><span>${esc(t.lastSub)}</span></div></div>
+  <div class="card col"><span class="k">TOP PLAYERS</span><div class="perfs">${perf}</div>${t.stats.length ? statBars(t.stats, t.oppAbbr, t.light, true) : `<div class="note">Team stats are updating.</div>`}</div>
 </div>`;
 }
 
@@ -1511,19 +1652,23 @@ async function buildRotation(force){
     if (!ok.length) return;
     const keep = rot.pages[rot.i] ? rot.pages[rot.i].grp + ":" + rot.pages[rot.i].kind : null;
     // teams playing today go first, earliest game first; the rest keep their usual order
-    let sorted = ok.map((p, i) => ({p, i})).sort((a, b) => (a.p.group.gameDay ? 0 : 1) - (b.p.group.gameDay ? 0 : 1) || (a.p.group.start || 0) - (b.p.group.start || 0) || a.i - b.i).map(x => x.p);
+    const rank = g => g.final ? 0 : g.gameDay ? 1 : 2;   // just-ended games first, then today's games, then the rest
+    let sorted = ok.map((p, i) => ({p, i})).sort((a, b) => rank(a.p.group) - rank(b.p.group) || (a.p.group.start || 0) - (b.p.group.start || 0) || a.i - b.i).map(x => x.p);
     const gd = sorted.filter(p => p.group.gameDay);
     gd.forEach((p, i) => p.pages.forEach(pg => { if (pg.kind === "pre" && gd.length > 1 && !pg.live) pg.tag = `${pg.tag} · ${i + 1} OF ${gd.length}`; }));
     const firstStart = gd.length ? Math.min(...gd.map(p => p.group.start)) : 0;
     const liveNow = sorted.filter(p => p.group.live);
     rot.live = liveNow.length > 0;
-    rot.gameDay = gd.length > 0;
+    const finals = sorted.filter(p => p.group.final);
+    rot.gameDay = gd.length > 0 || finals.length > 0;
     if (rot.live) {
       // while Minnesota games are live, only the live games take turns; later games today wait as dashed pills
       gd.filter(p => !p.group.live).forEach(p => { p.group.next = true; p.pages = []; });
-      sorted = [...liveNow, ...gd.filter(p => !p.group.live)];
+      finals.forEach(p => { p.pages = p.pages.filter(pg => pg.kind === "final"); });
+      sorted = [...liveNow, ...finals, ...gd.filter(p => !p.group.live)];
     }
-    document.getElementById("h1").textContent = rot.live ? "Live now" : gd.length ? (ctParts(new Date(firstStart)).h >= 17 ? "Tonight in Minnesota" : "Today in Minnesota") : "No games today";
+    document.getElementById("h1").textContent = rot.live ? "Live now" : gd.length ? (ctParts(new Date(firstStart)).h >= 17 ? "Tonight in Minnesota" : "Today in Minnesota")
+      : finals.length ? (ctParts(new Date(NOW())).h >= 17 ? "Tonight in Minnesota" : "Today in Minnesota") : "No games today";
     rot.groups = sorted.map(p => p.group);
     rot.pages = sorted.flatMap(p => p.pages);
     rot.secs = durations(rot.pages);
@@ -1535,6 +1680,7 @@ async function buildRotation(force){
 }
 function pageHtml(p){
   if (p.kind === "live") return liveHtml(p);
+  if (p.kind === "final") return finalHtml(p);
   if (p.kind === "bracket") return cfbBand(p.sub, p.gophers) + `<div class="body"><div class="card col grow brk">${bracketHtml(p.b)}</div></div>`;
   if (p.kind === "week") return cfbBand(p.sub, p.gophers) + `<div class="body"><div class="wks">${p.wk.games.map(ev => weekCard(ev, p.b, p.wk.r)).join("")}</div></div>`;
   return bandHtml(p) + (p.kind === "A" ? pageA(p) : p.kind === "race" ? raceHtml(p) : p.kind === "idle" ? idleHtml(p) : p.kind === "pre" ? previewHtml(p) : p.kind === "mu" ? matchupHtml(p) : pageB(p));
@@ -1553,7 +1699,7 @@ function renderPills(){
   document.getElementById("hdr").classList.toggle("many", rot.groups.length > 4);
   document.getElementById("pills").innerHTML = rot.groups.map(g => {
     const on = cur && cur.grp === g.key;
-    return `<div class="pill ${on ? "on" : ""} ${g.quiet ? "quiet" : ""} ${g.next ? "next" : ""}" data-g="${g.key}"><img src="${esc(g.logo)}" alt=""><b>${esc(g.line)}</b><span>${esc(g.sub)}</span><i class="prog"></i></div>`;
+    return `<div class="pill ${on ? "on" : ""} ${g.quiet ? "quiet" : ""} ${g.next ? "next" : ""} ${g.final ? "final" : ""}" data-g="${g.key}"><img src="${esc(g.logo)}" alt=""><b>${esc(g.line)}</b><span>${esc(g.sub)}</span><i class="prog"></i></div>`;
   }).join("");
 }
 function tickPills(){
