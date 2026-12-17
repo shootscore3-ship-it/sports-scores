@@ -364,12 +364,12 @@ const SLOT_SECONDS = 180;
 const PAGE_WEIGHT = {
   liveGame: 4,        // a live Minnesota game: the most time, and it comes back around within the slot
   justEnded: 1.5,     // the FINAL page for 30 minutes after a Minnesota game ends
-  previewToday: 2,    // a Minnesota game later today: countdown, TV, players to watch
+  previewToday: 1.5,  // a Minnesota game later today: countdown, TV, players to watch
   matchupToday: 1.5,  // tale of the tape + standings for that game
   lastGame: 1.5,      // no game today: last game
   season: 1.5,        // no game today: leaders + standings (or the Vikings playoff race)
   seriesPage: 1.5,    // playoffs: the series page
-  collegeA: 1.5, collegeB: 1,  // college: bracket, then this week's games
+  collegeA: 1.5, collegeB: 1.5,  // college: bracket, then this week's games
   quietTeam: 0.75     // off-season or a long break: one short page
 };
 
@@ -1212,6 +1212,9 @@ async function teamPages(cfg){
       return {day:whenLabel(e.date), time:evComp(e).timeValid === false ? "TBA" : ctTime(e.date), vs:m?.homeAway === "away" ? "at" : "vs", logo:teamLogo(o?.team), opp:o?.team?.shortDisplayName || "", tv:tvFor(evComp(e), "nfl")};
     });
     pb = {...base, kind:"race", w:PAGE_WEIGHT.season, race:{conf:/national/i.test(confNode.name || "") ? "NFC" : "AFC", seeds, hunt, games, ifEnded, ifSub}};
+    // the season stats stay as a third page, a little shorter so the Vikings don't take time from the other teams
+    const stats = {...base, kind:"B", w:PAGE_WEIGHT.season * 0.75, leaders, ...divTable(cfg, divNode, confNode)};
+    return {group, pages:[pa, pb, stats].filter(Boolean)};
   } else {
     const dt = divTable(cfg, divNode, confNode);
     pb = {...base, kind:"B", w:PAGE_WEIGHT.season, leaders, ...dt};
