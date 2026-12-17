@@ -1,0 +1,37 @@
+
+name: Game photos
+ 
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"   # every 20 minutes
+  workflow_dispatch:            # adds a "Run workflow" button on the Actions tab
+ 
+permissions:
+  contents: write
+ 
+concurrency:
+  group: photos
+  cancel-in-progress: false
+ 
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect photos from the team galleries
+        run: node photos-update.mjs
+      - name: Save photos.json if it changed
+        run: |
+          git add -N photos.json
+          if git diff --quiet -- photos.json; then echo "No new photos"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos.json
+          git commit -m "Update game photos"
+          git pull --rebase
+          git push
+ 
