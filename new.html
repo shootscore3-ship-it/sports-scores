@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MN Sports Center · new design (test)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap">
+<style>
+  /* New design, test page. The live TV keeps using index.html until this is finished. */
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  body{font-family:Inter,Arial,sans-serif;color:#f4f7fb}
+  .tv-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;box-sizing:border-box;padding:28px 40px 0;display:flex;flex-direction:column;gap:22px;background:#000;overflow:hidden;transform:translate(-50%,-50%) scale(var(--tv-scale,1));transform-origin:center}
+
+  /* header */
+  .hdr{display:flex;align-items:center;justify-content:space-between;height:58px;flex-shrink:0}
+  .hdr-left{display:flex;align-items:baseline;gap:22px}
+  .brand{font-size:16px;font-weight:800;letter-spacing:3px;color:#f2c14e;white-space:nowrap}
+  .hdr h1{margin:0;font-size:34px;font-weight:800;white-space:nowrap}
+  .hdr-right{display:flex;align-items:center;gap:18px}
+  .clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stale{display:none;font-size:15px;font-weight:900;letter-spacing:1.5px;color:#a3a7ad;border:1px dashed #4a4d52;padding:6px 12px;border-radius:6px}
+  .stale.show{display:inline-block}
+
+  /* main area (stage 1: placeholder) */
+  .main{flex:1;min-height:0;display:flex;gap:22px}
+  .panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;padding:34px 40px;background:#101113;border-radius:12px}
+  .panel-k{font-size:16px;font-weight:900;letter-spacing:2px;color:#f2c14e}
+  .panel-big{font-size:64px;font-weight:900;line-height:1}
+  .panel-sub{font-size:24px;font-weight:600;color:#cdd0d4;max-width:1100px;line-height:1.35}
+  .steps{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+  .step{display:flex;align-items:center;gap:20px;height:60px;padding:0 22px;background:#191a1d;border-radius:10px;border-left:5px solid #3a3d42;font-size:24px;font-weight:800}
+  .step b{width:44px;font-size:22px;color:#8a8f96}
+  .step.done{border-left-color:#8fe08f}.step.done b{color:#8fe08f}
+  .step.now{border-left-color:#f2c14e;background:#2b230c}.step.now b{color:#f2c14e}
+  .step span{margin-left:auto;font-size:16px;letter-spacing:1.5px;color:#a3a7ad}
+
+  /* ticker: independent of the pages above; scrolls right to left; league logo sticks at the left until the next league pushes it out */
+  .tk{height:112px;flex-shrink:0;margin:0 -40px;background:#08080a;border-top:2px solid #2a2c30;overflow:hidden;white-space:nowrap;display:flex}
+  .tk-track{display:flex;align-items:stretch;height:112px}
+  .tk-sec{display:flex;align-items:stretch;flex-shrink:0;position:relative}
+  .tk-badge{position:sticky;left:0;z-index:2;display:flex;align-items:center;justify-content:center;width:104px;flex-shrink:0;background:#191a1d;border-right:1px solid #2a2c30;box-shadow:6px 0 10px rgba(0,0,0,.55)}
+  .tk-badge img{width:76px;height:76px;object-fit:contain}
+  .tk-badge .txt{font-size:20px;font-weight:900;letter-spacing:1px;color:#cdd0d4}
+  .tk-item{display:flex;align-items:center;gap:12px;padding:0 24px;border-right:1px solid #2a2c30;flex-shrink:0}
+  .tk-item.mn{background:linear-gradient(180deg,rgba(242,193,78,.16) 0%,rgba(242,193,78,.03) 100%);box-shadow:inset 0 4px 0 #f2c14e}
+  .tk-logo{width:50px;height:50px;object-fit:contain}
+  .tk-ab{font-size:26px;font-weight:800}
+  .tk-sc{font-size:42px;font-weight:900;font-variant-numeric:tabular-nums;min-width:28px}
+  .tk-rank{font-size:16px;font-weight:800;color:#a3a7ad;margin-right:-6px}
+  .lose{color:#a3a7ad}
+  .tk-at{font-size:24px;font-weight:700;color:#6b6f76}
+  .tk-st{display:flex;flex-direction:column;gap:2px;margin-left:8px}
+  .tk-top{font-size:19px;font-weight:900;letter-spacing:1px}
+  .tk-sub{font-size:15px;font-weight:800;letter-spacing:1px;color:#a3a7ad}
+  .c-live{color:#ff6b6b}.c-final{color:#f2c14e}.c-pre{color:#f2c14e}.c-amber{color:#ffb347}.c-gray{color:#a3a7ad}
+  .tk-tv{display:flex;align-items:center;gap:6px;margin-left:6px}
+  .tk-tv img{height:34px;max-width:120px;object-fit:contain;flex-shrink:0;filter:drop-shadow(rgba(255,255,255,.85) 1px 0 1px) drop-shadow(rgba(255,255,255,.85) -1px 0 1px) drop-shadow(rgba(255,255,255,.5) 0 0 4px) drop-shadow(rgba(0,0,0,.73) 0 2px 3px)}
+  .tk-tv img.strong{filter:drop-shadow(#fff 1px 0 1px) drop-shadow(#fff -1px 0 1px) drop-shadow(#fff 0 1px 1px) drop-shadow(#fff 0 -1px 1px) drop-shadow(rgba(0,0,0,.73) 0 2px 3px)}
+  .tk-tv img.invert{filter:invert(1) drop-shadow(rgba(255,255,255,.5) 0 0 4px) drop-shadow(rgba(0,0,0,.73) 0 2px 3px)}
+  .tk-empty{display:flex;align-items:center;gap:18px;padding:0 30px;font-size:24px;font-weight:800;color:#a3a7ad}
+</style>
+</head>
+<body>
+<div id="tv-stage" class="tv-stage">
+  <div class="hdr">
+    <div class="hdr-left"><span class="brand">MN SPORTS CENTER</span><h1 id="h1">New design · test page</h1></div>
+    <div class="hdr-right"><span class="stale" id="stale"></span><span class="clock" id="clock"></span></div>
+  </div>
+
+  <div class="main" id="main">
+    <div class="panel">
+      <span class="panel-k">TEST PAGE · THE TV STILL SHOWS THE CURRENT SITE</span>
+      <span class="panel-big">Step 1: the new ticker</span>
+      <span class="panel-sub">The ticker below runs on live data the same way your current one does: today's games only, live first, then upcoming by start time, then finals, each league in its own section. The pages up here get built in the next steps.</span>
+      <div class="steps">
+        <div class="step now"><b>1</b>Ticker<span>READY TO TEST</span></div>
+        <div class="step"><b>2</b>No-games pages<span>NEXT</span></div>
+        <div class="step"><b>3</b>Before-the-games pages</div>
+        <div class="step"><b>4</b>Live screens</div>
+        <div class="step"><b>5</b>Score alerts and the final page</div>
+        <div class="step"><b>6</b>Playoff and bowl pages</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tk" id="tk"><div class="tk-track" id="tk-track"></div></div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- setup
+function fitTvScreen(){ document.getElementById("tv-stage").style.setProperty("--tv-scale", Math.min(innerWidth / 1920, innerHeight / 1080)); }
+fitTvScreen(); addEventListener("resize", fitTvScreen);
+
+const CT_TZ = "America/Chicago";
+const workerUrl = "https://grumpys-scores-api.shootscore3.workers.dev/?url=";
+const DEMO_DATE = new URLSearchParams(location.search).get("date"); // ?date=20261226 shows that day (for testing)
+
+// The 3-minute slot. Pages built in later steps use these numbers; the most important things get the most time.
+// Each rotation fills the whole slot: page time = share of 180 s by weight, never under 10 s, live turns capped at 40 s and repeated.
+const SLOT_SECONDS = 180;
+const PAGE_WEIGHT = {
+  liveGame: 4,        // a live Minnesota game: the most time, and it comes back around within the slot
+  justEnded: 1.5,     // the FINAL page for 30 minutes after a Minnesota game ends
+  previewToday: 2,    // a Minnesota game later today: countdown, TV, players to watch
+  matchupToday: 1.5,  // tale of the tape + standings for that game
+  lastGame: 1.5,      // no game today: last game
+  season: 1.5,        // no game today: leaders + standings (or the Vikings playoff race)
+  seriesPage: 1.5,    // playoffs: the series page
+  collegeA: 1.5, collegeB: 1,  // college: bracket, then this week's games
+  quietTeam: 0.75     // off-season or a long break: one short page
+};
+
+// ---------------------------------------------------------------- shared helpers (same sources as the current site)
+const TEAMS = [
+  { id:"30", league:"nhl", name:"Wild" },
+  { id:"9",  league:"mlb", name:"Twins" },
+  { id:"16", league:"nfl", name:"Vikings" },
+  { id:"16", league:"nba", name:"Timberwolves" }
+];
+const GOPHERS_ID = "135";
+const CFB_FOCUS = {"135":"Minnesota","275":"Wisconsin","2294":"Iowa","130":"Michigan","2449":"NDSU"};
+const LEAGUE_LOGOS = {mlb:"images/mlb.png", nba:"images/nba.png", nfl:"images/nfl.png", nhl:"images/nhl.png", cfb:"images/cfb.svg"};
+const NETWORK_ASSETS = {
+  "chsn":"images/chsn.png", "twins.tv":"images/twins-tv.png", "nbc sports ba":"images/nbc-sports-ba.svg",
+  "espn":"images/espn.png", "espn2":"images/espn2.png", "cbs":"images/cbs.png", "abc":"images/abc.png", "nbc":"images/nbc.png",
+  "fox":"images/fox.png", "fs1":"images/fs1.png", "tbs":"images/tbs.png", "tnt":"images/net-tnt.png",
+  "nhl on tnt":"images/nhl-on-tnt.png", "thursday night football":"images/thursday-night-football.png",
+  "netflix":"images/netflix.png", "youtube":"images/youtube.png", "youtube tv":"images/youtube.png", "apple tv":"images/apple-tv.png",
+  "peacock":"images/peacock.png", "nba tv":"images/nba-tv.png", "nhl network":"images/nhl-network.png", "mlb network":"images/mlb-network.png",
+  "nfl network":"images/nfl-network.png", "wild+":"images/wild.png", "dazn":"images/dazn.png", "nba on prime":"images/nba-on-prime.png",
+  "nbcsn":"images/nbcsn.png", "trutv":"images/trutv.png", "45tv":"images/45tv.png",
+  "btn":"images/net-btn.png", "big ten network":"images/net-btn.png", "espnu":"images/net-espnu.png", "secn":"images/net-secn.png", "sec network":"images/net-secn.png",
+  "accn":"images/net-accn.png", "acc network":"images/net-accn.png", "the cw":"images/net-cw.png", "cw":"images/net-cw.png",
+  "usa net":"images/net-usa.png", "usa network":"images/net-usa.png", "usa":"images/net-usa.png", "cbssn":"images/net-cbssn.png", "cbs sports network":"images/net-cbssn.png", "espnews":"images/net-espnews.png"
+};
+// Streaming add-ons never count as TV (ESPN+, League Pass and anything like that).
+const ADD_ONS = /^(espn\+|espn plus|nba league pass|league pass|nhl power play|nhl\.tv|mlb\.tv|mlb tv|hulu|disney\+|disney plus|hbo max|max|fubo|sling)$/i;
+const STRONG_GLOW = /\/(nbc|cbs|net-tnt|net-btn|trutv|abc|nfl-network|fox|fox-nfl|fox-mlb)\.png$/;
+
+function networkAsset(name, league = ""){
+  const key = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const aliases = {"nbc sports bay area":"nbc sports ba","tru tv":"trutv","45 tv":"45tv","kstc":"45tv","kstc-tv":"45tv","twins tv":"twins.tv","fox sports 1":"fs1","nbatv":"nba tv","nhln":"nhl network","nhl net":"nhl network","mlbn":"mlb network","mlb net":"mlb network","nfln":"nfl network","nfl net":"nfl network","wild plus":"wild+","minnesota wild+":"wild+","minnesota wild plus":"wild+","minnhl":"wild+","tnt sports":"tnt","amazon prime video":"prime video","prime video thursday night football":"thursday night football","nba on prime video":"nba on prime","prime nba":"nba on prime","nhl on tnt sports":"nhl on tnt","apple tv+":"apple tv","apple tv plus":"apple tv","tbs sports":"tbs","peacock premium":"peacock"};
+  const n = aliases[key] || key;
+  if (league === "nfl" && (n === "fox" || n === "fox nfl")) return "images/fox-nfl.png";
+  if (league === "mlb" && (n === "fox" || n === "fox mlb")) return "images/fox-mlb.png";
+  if (league === "nhl" && n === "tnt") return "images/nhl-on-tnt.png";
+  if (league === "nfl" && n === "prime video") return "images/thursday-night-football.png";
+  if (league === "nba" && n === "prime video") return "images/nba-on-prime.png";
+  return NETWORK_ASSETS[n] || "";
+}
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function teamLogo(t){ return t?.logo || t?.logos?.[0]?.href || ""; }
+function ctParts(d){
+  const p = new Intl.DateTimeFormat("en-US", {timeZone:CT_TZ, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hour12:false}).formatToParts(d);
+  const g = t => p.find(x => x.type === t)?.value;
+  return {y:g("year"), m:g("month"), d:g("day"), h:Number(g("hour")) % 24};
+}
+function ctKey(d){ const p = ctParts(d); return `${p.y}${p.m}${p.d}`; }
+function todayKey(){ return DEMO_DATE || ctKey(new Date()); }
+function shiftKey(key, days){ const d = new Date(Date.UTC(+key.slice(0,4), +key.slice(4,6) - 1, +key.slice(6,8) + days, 12)); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2,"0")}${String(d.getUTCDate()).padStart(2,"0")}`; }
+function ctTime(iso){ return new Date(iso).toLocaleTimeString("en-US", {timeZone:CT_TZ, hour:"numeric", minute:"2-digit"}); }
+
+let lastDataSuccess = 0;
+async function fetchJson(url){
+  for (const candidate of [workerUrl + encodeURIComponent(url), url]) {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(candidate, {signal:ctl.signal});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const json = await r.json();
+      lastDataSuccess = Date.now();
+      return json;
+    } catch (e) { /* try the other route */ } finally { clearTimeout(timer); }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- game status (covers the unusual states too)
+const SPORT = {nfl:"football", cfb:"football", nhl:"hockey", nba:"basketball", mlb:"baseball"};
+function periodLabel(league, p){
+  p = Number(p) || 0;
+  if (league === "nhl") return p <= 3 ? ["","1ST","2ND","3RD"][p] : (p === 4 ? "OT" : `${p - 3}OT`);
+  if (league === "mlb") return "";
+  return p <= 4 ? `Q${p}` : (p === 5 ? "OT" : `${p - 4}OT`);
+}
+// Returns {state, top, sub, cls, order}. order: 0 live, 1 upcoming, 2 final, 3 not happening
+function gameStatus(ev, league){
+  const st = ev.status || ev.competitions?.[0]?.status || {};
+  const type = st.type || {};
+  const name = String(type.name || "");
+  const comp = ev.competitions?.[0] || {};
+  const p = st.period, clock = st.displayClock;
+  const series = comp.series?.summary ? String(comp.series.summary).toUpperCase() : "";
+  const note = (comp.notes || []).map(n => n?.headline || "").join(" ").replace(/presented by.*$/i, "").replace(/college football playoff/i, "CFP").trim().toUpperCase();
+  const extra = series || note;
+  const short = String(type.shortDetail || type.detail || "").toUpperCase();
+
+  if (/POSTPONED/.test(name)) return {state:"off", top:"POSTPONED", sub:"NEW DATE TBD", cls:"c-gray", order:3};
+  if (/CANCEL/.test(name)) return {state:"off", top:"CANCELED", sub:"TODAY", cls:"c-gray", order:3};
+  if (/FORFEIT/.test(name)) return {state:"post", top:"FORFEIT", sub:extra || "FINAL", cls:"c-gray", order:2};
+  if (/SUSPENDED/.test(name)) return {state:"post", top:"SUSPENDED", sub:(periodLabel(league, p) || short), cls:"c-amber", order:2};
+
+  if (type.state === "pre") {
+    if (/DELAY/.test(name)) return {state:"pre", top:"DELAYED", sub:"WAS " + ctTime(ev.date).toUpperCase(), cls:"c-amber", order:1};
+    const tbd = comp.timeValid === false || /TBD/.test(short);
+    const t = tbd ? "TBD" : ctTime(ev.date).toUpperCase();
+    const hr = ctParts(new Date(ev.date)).h;
+    return {state:"pre", top:t, sub:extra || (hr >= 17 ? "TONIGHT" : "TODAY"), cls:"c-pre", order:1};
+  }
+  if (type.state === "in") {
+    if (/DELAY/.test(name)) return {state:"in", top:"DELAY", sub:`${periodLabel(league, p)} ${clock || ""}`.trim(), cls:"c-amber", order:0};
+    if (/HALFTIME/.test(name)) return {state:"in", top:"HALF", sub:extra || "LIVE", cls:"c-live", order:0};
+    if (/SHOOTOUT/.test(name) || (league === "nhl" && Number(p) === 5 && !comp.series)) return {state:"in", top:"SHOOTOUT", sub:"LIVE", cls:"c-live", order:0};
+    if (/END_PERIOD/.test(name)) {
+      const top = league === "nhl" && Number(p) <= 2 ? `INT ${p}` : `END ${periodLabel(league, p)}`;
+      return {state:"in", top, sub:extra || "LIVE", cls:"c-live", order:0};
+    }
+    if (league === "mlb") return {state:"in", top:short.replace(/ (?:INNING)?$/, ""), sub:"LIVE", cls:"c-live", order:0};
+    // college overtime has no clock
+    const showClock = !(league === "cfb" && Number(p) > 4) && clock && clock !== "0:00";
+    return {state:"in", top:`${periodLabel(league, p)}${showClock ? " " + clock : ""}`, sub:extra || "LIVE", cls:"c-live", order:0};
+  }
+  // finished
+  let top = "FINAL";
+  const m = short.match(/FINAL\/?\s*(\d?OT|SO)/);
+  if (m) top = "FINAL/" + m[1];
+  const sides = comp.competitors || [];
+  const tie = sides.length === 2 && sides.every(c => c.winner !== true) && sides[0].score === sides[1].score;
+  const hr = ctParts(new Date(ev.date)).h;
+  return {state:"post", top, sub:tie ? "TIE" : (extra || (hr >= 17 ? "TONIGHT" : "TODAY")), cls:"c-final", order:2};
+}
+
+// TV: national networks, plus the Minnesota side's local channel. Up to 3, never add-on streaming.
+function tvFor(comp, league){
+  const pick = (market) => [
+    ...(comp?.broadcasts || []).filter(b => String(b?.market || "").toLowerCase() === market).flatMap(b => b?.names || []),
+    ...(comp?.geoBroadcasts || []).filter(b => String(b?.market?.type || "").toLowerCase() === market).map(b => b?.media?.shortName)
+  ].filter(Boolean).filter(n => !ADD_ONS.test(String(n).trim()));
+  const mnTeam = TEAMS.find(t => t.league === league);
+  const mine = (comp?.competitors || []).find(c => mnTeam && String(c?.team?.id) === mnTeam.id) ||
+               (league === "cfb" ? (comp?.competitors || []).find(c => String(c?.team?.id) === GOPHERS_ID) : null);
+  const side = String(mine?.homeAway || "").toLowerCase();
+  const names = [...pick("national"), ...((side === "home" || side === "away") ? pick(side) : [])];
+  if (league === "cfb" && !names.length) names.push(...(comp?.broadcasts || []).flatMap(b => b?.names || []).filter(n => !ADD_ONS.test(n)));
+  const seen = new Set();
+  return names.map(n => ({name:n, asset:networkAsset(n, league)})).filter(x => x.asset && !seen.has(x.asset) && seen.add(x.asset)).slice(0, 3);
+}
+
+function isMinnesota(ev, league){
+  const ids = (ev.competitions?.[0]?.competitors || []).map(c => String(c?.team?.id));
+  if (league === "cfb") return ids.includes(GOPHERS_ID);
+  const t = TEAMS.find(x => x.league === league);
+  return !!t && ids.includes(t.id);
+}
+
+// ---------------------------------------------------------------- which games count as "today"
+// A game belongs to today from its start until the data marks it final, or 10 hours after its start, whichever comes first.
+// Games that start today stay all day (finals included). Games from yesterday stay only while still going.
+async function fetchDay(league, key){
+  const base = `https://site.api.espn.com/apis/site/v2/sports/${SPORT[league]}/${league === "cfb" ? "college-football" : league}/scoreboard?dates=${key}`;
+  const data = await fetchJson(league === "cfb" ? base + "&groups=80&limit=300" : base + "&limit=200");
+  return data ? (data.events || []) : null;
+}
+function cfbRank(c){ const r = Number(c?.curatedRank?.current); return r >= 1 && r <= 25 ? r : null; }
+function cfbKeep(ev){
+  const comp = ev.competitions?.[0] || {};
+  const note = (comp.notes || []).map(n => n?.headline || "").join(" ");
+  const post = Number(ev.season?.type) === 3 || /bowl|playoff|championship/i.test(note);
+  const best = Math.min(99, ...(comp.competitors || []).map(c => cfbRank(c) || 99));
+  const focus = (comp.competitors || []).some(c => CFB_FOCUS[String(c?.team?.id)]);
+  return post || best <= 10 || focus;   // bowls and playoff games, top-10 games, and the bar's own teams
+}
+
+const feeds = new Map(); // league -> last good list (kept when a fetch fails, so nothing goes blank)
+async function leagueToday(league){
+  const tk = todayKey(), yk = shiftKey(tk, -1);
+  const [today, yesterday] = await Promise.all([fetchDay(league, tk), fetchDay(league, yk)]);
+  if (today === null && yesterday === null) return feeds.get(league) || [];
+  const now = DEMO_DATE ? Infinity : Date.now();
+  const list = [];
+  const seen = new Set();
+  for (const ev of (today || [])) {
+    if (ctKey(new Date(ev.date)) !== tk) continue;
+    if (!seen.has(ev.id)) { seen.add(ev.id); list.push(ev); }
+  }
+  for (const ev of (yesterday || [])) {
+    const s = ev.status?.type?.state;
+    const started = Date.parse(ev.date);
+    if (s === "in" && (DEMO_DATE || now - started < 10 * 3600000) && !seen.has(ev.id)) { seen.add(ev.id); list.push(ev); }
+  }
+  const kept = league === "cfb" ? list.filter(cfbKeep) : list;
+  feeds.set(league, kept);
+  return kept;
+}
+
+// ---------------------------------------------------------------- ticker rendering
+const LEAGUES = ["nfl", "cfb", "nhl", "nba", "mlb"];
+function itemHtml(ev, league){
+  const comp = ev.competitions?.[0] || {};
+  const fromYesterday = ctKey(new Date(ev.date)) !== todayKey();
+  const away = (comp.competitors || []).find(c => c.homeAway === "away");
+  const home = (comp.competitors || []).find(c => c.homeAway === "home");
+  if (!away || !home) return "";
+  const s = gameStatus(ev, league);
+  if (fromYesterday) s.sub = "STARTED " + ctTime(ev.date).toUpperCase();   // still going past midnight
+  const scored = s.state === "in" || s.state === "post";
+  const side = (c) => {
+    const lost = s.state === "post" && c.winner === false && s.sub !== "TIE";
+    const rank = league === "cfb" && cfbRank(c) ? `<span class="tk-rank">${cfbRank(c)}</span>` : "";
+    return `<img class="tk-logo" src="${esc(teamLogo(c.team))}" alt="">${rank}<span class="tk-ab ${lost ? "lose" : ""}">${esc(c.team?.abbreviation || c.team?.shortDisplayName || "TBD")}</span>` +
+           (scored ? `<span class="tk-sc ${lost ? "lose" : ""}">${esc(c.score ?? "")}</span>` : "");
+  };
+  const tv = s.order <= 1 ? tvFor(comp, league) : [];
+  const tvHtml = tv.length ? `<div class="tk-tv">${tv.map(n => `<img class="${/nhl-on-tnt/.test(n.asset) ? "invert" : STRONG_GLOW.test(n.asset) ? "strong" : ""}" src="${n.asset}" alt="${esc(n.name)}">`).join("")}</div>` : "";
+  const mn = isMinnesota(ev, league);
+  return `<div class="tk-item ${mn ? "mn" : ""}" data-game="${esc(ev.id)}">${side(away)}${scored ? "" : `<span class="tk-at">@</span>`}${side(home)}` +
+         `<div class="tk-st"><span class="tk-top ${s.cls}">${esc(s.top)}</span><span class="tk-sub">${esc(s.sub)}</span></div>${tvHtml}</div>`;
+}
+function sectionHtml(league, events){
+  const items = events.map(ev => itemHtml(ev, league)).filter(Boolean).join("");
+  if (!items) return "";
+  return `<section class="tk-sec" data-league="${league}"><div class="tk-badge"><img src="${LEAGUE_LOGOS[league]}" alt="${league.toUpperCase()}"></div>${items}</section>`;
+}
+function sortGames(list, league){
+  return list.map(ev => ({ev, s:gameStatus(ev, league)}))
+    .sort((a, b) => a.s.order - b.s.order || Date.parse(a.ev.date) - Date.parse(b.ev.date))
+    .map(x => x.ev);
+}
+
+// ---------------------------------------------------------------- ticker motion (same behaviour as the current site: 75 px/s, resumes where it left off)
+const RESUME_KEY = "mnsc:ticker-resume-v2";
+const motion = {offset:0, last:0, started:false, cycle:0, saved:0};
+const tk = document.getElementById("tk"), track = document.getElementById("tk-track");
+function itemAtLeft(){
+  const x = motion.offset + 140;
+  return [...track.querySelectorAll(".tk-item[data-game]")].find(el => { const l = el.offsetLeft + el.parentElement.offsetLeft; return l <= x && l + el.offsetWidth > x; });
+}
+function saveResume(){
+  const item = itemAtLeft(); if (!item) return;
+  try { localStorage.setItem(RESUME_KEY, JSON.stringify({league:item.parentElement.dataset.league, game:item.dataset.game, at:Date.now()})); } catch (e) {}
+}
+function loadResume(){
+  try { const s = JSON.parse(localStorage.getItem(RESUME_KEY) || "null"); return s && Date.now() - s.at < 6 * 3600000 ? s : null; } catch (e) { return null; }
+}
+function startMotion(){
+  if (motion.started) return; motion.started = true;
+  const frame = (t) => {
+    const dt = motion.last ? Math.min(50, t - motion.last) : 0; motion.last = t;
+    if (motion.cycle > 0) {
+      motion.offset = (motion.offset + dt * 75 / 1000) % motion.cycle;
+      tk.scrollLeft = motion.offset;
+      if (t - motion.saved > 3000) { motion.saved = t; saveResume(); }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+let resumed = false;
+function paint(sections){
+  if (!sections.length) {
+    track.innerHTML = `<div class="tk-empty">No games today</div>`; motion.cycle = 0; tk.scrollLeft = 0; return;
+  }
+  // keep the viewer's place when fresh scores arrive
+  let anchor = itemAtLeft();
+  let anchorInfo = anchor ? {league:anchor.parentElement.dataset.league, game:anchor.dataset.game, dx:motion.offset - (anchor.offsetLeft + anchor.parentElement.offsetLeft)} : null;
+  if (!resumed) { resumed = true; const s = loadResume(); if (s) anchorInfo = {league:s.league, game:s.game, dx:-140}; }
+  const one = sections.join("");
+  track.innerHTML = one;
+  motion.cycle = [...track.children].reduce((sum, el) => sum + el.offsetWidth, 0);
+  const copies = Math.max(2, Math.ceil(1920 / Math.max(1, motion.cycle)) + 1);
+  track.innerHTML = Array(copies).fill(one).join("");
+  let off = 0;
+  if (anchorInfo) {
+    const sec = track.querySelector(`.tk-sec[data-league="${anchorInfo.league}"]`);
+    const it = sec && sec.querySelector(`.tk-item[data-game="${CSS.escape(anchorInfo.game)}"]`);
+    if (it) off = it.offsetLeft + sec.offsetLeft + anchorInfo.dx;
+    else if (sec) off = sec.offsetLeft;
+  }
+  motion.offset = ((off % motion.cycle) + motion.cycle) % motion.cycle;
+  tk.scrollLeft = motion.offset;
+  startMotion();
+}
+
+let anyLive = false;
+async function updateTicker(){
+  const lists = await Promise.all(LEAGUES.map(l => leagueToday(l).catch(() => feeds.get(l) || [])));
+  anyLive = false;
+  const secs = [];
+  LEAGUES.forEach((league, i) => {
+    const games = sortGames(lists[i], league);
+    if (games.some(ev => ev.status?.type?.state === "in")) anyLive = true;
+    const html = sectionHtml(league, games);
+    if (html) secs.push(html);
+  });
+  paint(secs);
+}
+async function tickerLoop(){
+  try { await updateTicker(); } catch (e) { console.error("ticker", e); }
+  setTimeout(tickerLoop, anyLive ? 10000 : 30000);
+}
+
+// ---------------------------------------------------------------- clock + data health
+function updateClock(){
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-US", {timeZone:CT_TZ, hour:"numeric", minute:"2-digit"});
+  const stale = document.getElementById("stale");
+  const age = Date.now() - (lastDataSuccess || PAGE_LOADED_AT);
+  if (age > 120000) {   // after 2 minutes without new data, keep the numbers up and say when they're from
+    stale.textContent = lastDataSuccess ? "LAST UPDATE " + new Date(lastDataSuccess).toLocaleTimeString("en-US", {timeZone:CT_TZ, hour:"numeric", minute:"2-digit"}) : "WAITING FOR DATA";
+    stale.classList.add("show");
+  } else stale.classList.remove("show");
+}
+const PAGE_LOADED_AT = Date.now();
+// fresh start every night at 4 AM Central (never during a live game), same as the current site
+setInterval(() => { if (ctParts(new Date()).h === 4 && Date.now() - PAGE_LOADED_AT > 2 * 3600000 && !anyLive) location.reload(); }, 5 * 60000);
+// never leave a broken-image icon on the TV
+document.addEventListener("error", e => { const img = e.target; if (img instanceof HTMLImageElement) { if (img.closest(".tk-badge")) img.replaceWith(Object.assign(document.createElement("span"), {className:"txt", textContent:img.alt})); else img.style.visibility = "hidden"; } }, true);
+
+updateClock(); setInterval(updateClock, 15000);
+tickerLoop();
+</script>
+</body>
+</html>
