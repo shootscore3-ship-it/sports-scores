@@ -66,9 +66,6 @@
   .note{font-size:20px;font-weight:700;color:#8a8f96}
   .photo{position:relative;width:760px;flex-shrink:0;overflow:hidden;border-radius:12px;background:#101113}
   .photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .photo .ph.wide{bottom:auto;height:456px}
-  .photo .fade{position:absolute;left:0;right:0;top:386px;height:72px;background:linear-gradient(180deg,rgba(16,17,19,0) 0%,rgba(16,17,19,.85) 75%,#101113 100%)}
-  .ph.wide ~ .shade{display:none}
   .credit{position:absolute;top:24px;right:24px;font-size:14px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.5);padding:5px 10px;border-radius:5px}
   .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 65%)}
   .tag{position:absolute;top:22px;left:24px;font-size:20px;font-weight:900;letter-spacing:2px;color:#111;background:#f2c14e;padding:7px 14px;border-radius:6px}
@@ -780,29 +777,16 @@ function galleryPhoto(cfg, ev){
 }
 // the photo for a page: the game photo when there is one, the team's own photo when there isn't (or if it fails to load)
 const withGamePhoto = (photo, gp) => gp ? [gp.src, gp.pos, photo[0] || "", gp.credit || ""] : [photo[0], photo[1], "", ""];
-// Game photos are shown whole, as a wide strip across the top of the panel, with the score and headline
-// underneath, so nobody in the picture ends up hidden behind the text. (The team's own photos still fill the panel.)
-const phImg = (t, style = "") => t.credit
-  ? `<img class="ph wide" src="${esc(t.photo)}" alt=""${t.fb ? ` data-fb="${esc(t.fb)}" data-fbpos="${esc(t.fbPos || "")}"` : ""} style="object-position:${t.pos}${style}"><div class="fade"></div><span class="credit">${esc(t.credit)}</span>`
-  : `<img class="ph" src="${esc(t.photo)}" alt="" style="object-position:${t.pos}${style}">`;
-// Ask the photo servers for a 5:3 picture cropped around the players (Vikings: Cloudinary's automatic crop,
-// Wolves: Akamai's feature crop). Wild photos come from photos.json already picked to be wide shots.
+// The photo fills the whole panel (the score sits on the bottom of it). For game photos the photo servers
+// crop around the players to the panel's shape (Vikings: Cloudinary's automatic crop, Wolves: Akamai's
+// feature crop), so the picture is about the play and not the crowd. Wild photos come from photos.json
+// already picked to be wide shots, which fill the panel without losing the players.
+const phImg = (t, style = "") => `<img class="ph" src="${esc(t.photo)}" alt=""${t.fb ? ` data-fb="${esc(t.fb)}" data-fbpos="${esc(t.fbPos || "")}"` : ""} style="object-position:${t.pos}${style}">${t.credit ? `<span class="credit">${esc(t.credit)}</span>` : ""}`;
 function cropUrl(src){
   const u = String(src || "");
-  if (/static\.clubs\.nfl\.com\/image\/upload\//.test(u)) return u.replace(/\/upload\/(t_new_photo_album\/|c_fill,g_auto[^/]*\/)?/, "/upload/c_fill,g_auto,w_1280,h_768/");
-  if (/cdn\.nba\.com\//.test(u)) return u.split("?")[0] + "?im=FeatureCrop,width=1280,height=768";
+  if (/static\.clubs\.nfl\.com\/image\/upload\//.test(u)) return u.replace(/\/upload\/(t_new_photo_album\/|c_fill,g_auto[^/]*\/)?/, "/upload/c_fill,g_auto,w_1280,h_1118/");
+  if (/cdn\.nba\.com\//.test(u)) return u.split("?")[0] + "?im=FeatureCrop,width=1280,height=1118";
   return u;
-}
-// the strip is as tall as it can be without running into the text underneath it
-function fitPhotos(){
-  for (const img of document.querySelectorAll(".photo .ph.wide")) {
-    const cap = img.parentElement.querySelector(".ph-cap");
-    if (!cap) continue;
-    const h = Math.max(340, Math.min(470, cap.offsetTop - 4));
-    img.style.height = h + "px";
-    const fade = img.parentElement.querySelector(".fade");
-    if (fade) fade.style.top = (h - 70) + "px";
-  }
 }
 const CFB_LOGO = "images/cfb.svg";
 
@@ -1921,7 +1905,6 @@ function renderPage(force){
   if (force || rot.rendered !== rot.i) {
     rot.rendered = rot.i;
     document.getElementById("main").innerHTML = pageHtml(p);
-    fitPhotos();
     renderPills();
   }
 }
@@ -1970,7 +1953,7 @@ const PAGE_LOADED_AT = Date.now();
 setInterval(() => { if (ctParts(new Date()).h === 4 && Date.now() - PAGE_LOADED_AT > 2 * 3600000 && !anyLive) location.reload(); }, 5 * 60000);
 // never leave a broken-image icon on the TV
 document.addEventListener("error", e => { const img = e.target; if (img instanceof HTMLImageElement) { if (img.closest(".tk-badge")) img.replaceWith(Object.assign(document.createElement("span"), {className:"txt", textContent:img.alt}));
-  else if (img.dataset.fb) { img.src = img.dataset.fb; img.style.objectPosition = img.dataset.fbpos || ""; img.style.height = ""; img.classList.remove("wide"); delete img.dataset.fb; img.parentElement?.querySelectorAll(".credit,.fade").forEach(x => x.remove()); }   // game photo failed: use the team photo
+  else if (img.dataset.fb) { img.src = img.dataset.fb; img.style.objectPosition = img.dataset.fbpos || ""; delete img.dataset.fb; img.parentElement?.querySelector(".credit")?.remove(); }   // game photo failed: use the team photo
   else img.style.visibility = "hidden"; } }, true);
 
 updateClock(); setInterval(updateClock, 15000);
