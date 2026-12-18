@@ -22,8 +22,23 @@ const decode = s => String(s || "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;
 const titleOf = html => decode((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "").replace(/\s*\|.*$/, "").trim();
 const ogImage = html => (html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i) || html.match(/<meta[^>]+content="([^"]+)"[^>]+property="og:image"/i) || [])[1] || "";
 
+// the width and height of a JPEG, read from its first bytes
+function jpegSize(buf){
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) return {h:buf.readUInt16BE(i + 5), w:buf.readUInt16BE(i + 7)};
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
 // ------------------------------------------------------------------ Wild
-async function wild(get){
+// The Wild's galleries mix wide and tall photos. A tall one squeezed into a wide frame shows mostly crowd,
+// so only wide photos are kept, and they're used whole (not cut down to 16:9).
+async function wild(get, getBuf){
   const list = await get("https://www.nhl.com/wild/digital/photo-galleries");
   const slugs = uniq([...list.matchAll(/href="\/wild\/digital\/galleries\/([a-z0-9-]+)"/g)].map(m => m[1]))
     .filter(s => /^min-(vs-)?[a-z]{3}-\d{1,2}-\d{1,2}-\d{2}$/.test(s)).slice(0, GALLERIES);
@@ -33,8 +48,16 @@ async function wild(get){
     const html = await get(url);
     const cover = (ogImage(html).match(/prd\/([a-z0-9]+)(?:\.jpg)?/) || [])[1];
     const ids = uniq([cover, ...[...html.matchAll(/\/prd\/([a-z0-9]{12,})\.jpg/g)].map(m => m[1])].filter(Boolean));
+    const wide = [];
+    for (const id of ids.slice(0, 16)) {
+      if (wide.length >= PER_GALLERY) break;
+      try {
+        const sz = jpegSize(await getBuf(`https://media.d3.nhle.com/image/private/t_w_720/prd/${id}.jpg`));
+        if (sz && sz.w >= sz.h * 1.25) wide.push(id);
+      } catch (e) { console.log("wild photo", id, e.message); }
+    }
     out.push({slug, title:titleOf(html), url, day:dayFromSlug(slug),
-      photos:ids.slice(0, PER_GALLERY).map(id => ({src:`https://media.d3.nhle.com/image/private/t_ratio16_9-size50/f_auto/prd/${id}.jpg`}))});
+      photos:wide.map(id => ({src:`https://media.d3.nhle.com/image/private/t_w_1280/prd/${id}.jpg`}))});
   }
   return out;
 }
@@ -58,15 +81,20 @@ async function wolves(get){
     try {
       walk(nextData(await get(p.permalink)), o => { if (typeof o.src === "string" && o.caption !== undefined) add(o.src, o.caption); });
     } catch (e) { console.log("wolves gallery", p.slug, e.message); }
-    const ours = shots.filter(s => /of the Minnesota Timberwolves/.test(s.cap) && !/^\s*[^#]*#\d+ of the (?!Minnesota)/.test(s.cap.replace(/^[^:]*:\s*/, "")));
+    // the gallery page also carries photos from other stories; keep only the ones taken on this game's date
+    const day = dayFromSlug(p.slug);
+    const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+    const onDay = c => { const m = String(c).toUpperCase().match(/\b(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER) (\d{1,2})\b/);
+      return !day || (m && MONTHS.indexOf(m[1]) + 1 === Number(day.slice(5, 7)) && Number(m[2]) === Number(day.slice(8, 10))); };
+    const ours = shots.filter(s => onDay(s.cap) && /of the Minnesota Timberwolves/.test(s.cap) && !/^\s*[^#]*#\d+ of the (?!Minnesota)/.test(s.cap.replace(/^[^:]*:\s*/, "")));
     // big moments first (dunks, drives, shots, celebrations), free throws last, one photo per player
     const rank = c => /dunks|hangs on the rim|celebrates|reacts|flexes/i.test(c) ? 0 : /drives|goes up|goes to the basket|lays|layup|blocks/i.test(c) ? 1 : /free throw/i.test(c) ? 3 : 2;
     const action = ours.filter(s => ACTION.test(s.cap) && !NOT.test(s.cap)).map((s, i) => ({...s, i})).sort((a, b) => rank(a.cap) - rank(b.cap) || a.i - b.i);
     const who = s => wolvesCap(s.cap).split(" #")[0];
     const onePer = action.filter((s, i) => action.findIndex(t => who(t) === who(s)) === i);
-    const pick = (onePer.length >= 2 ? onePer : action.length >= 2 ? action : ours.length ? ours : shots).slice(0, PER_GALLERY);
+    const pick = (onePer.length >= 2 ? onePer : action.length >= 2 ? action : ours).slice(0, PER_GALLERY);
     out.push({slug:p.slug, title:decode(p.title), url:p.permalink, day:dayFromSlug(p.slug), posted:p.date,
-      photos:pick.map(s => ({src:`${s.src.split("?")[0]}?im=Resize=(1280)`, cap:wolvesCap(s.cap)}))});
+      photos:pick.map(s => ({src:`${s.src.split("?")[0]}?im=FeatureCrop,width=1280,height=768`, cap:wolvesCap(s.cap)}))});
   }
   return out;
 }
@@ -84,7 +112,7 @@ async function vikings(get){
     const listed = [...html.matchAll(/static\.clubs\.nfl\.com\/image\/upload\/t_new_photo_album\/(?:t_lazy\/)?(?:f_auto\/)?vikings\/([a-z0-9]+)\.jpg/g)].map(m => m[1]);
     const ids = uniq([cover, ...listed].filter(Boolean));
     out.push({slug, title:titleOf(html), url, posted,
-      photos:ids.slice(0, PER_GALLERY).map(id => ({src:`https://static.clubs.nfl.com/image/upload/t_new_photo_album/vikings/${id}.jpg`}))});
+      photos:ids.slice(0, PER_GALLERY).map(id => ({src:`https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/${id}.jpg`}))});
   }
   return out;
 }
@@ -103,12 +131,17 @@ if (typeof process !== "undefined" && process.argv[1] && import.meta.url.endsWit
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r.text();
   };
+  const getBuf = async url => {
+    const r = await fetch(url, {headers:{...HEAD, accept:"image/jpeg,image/*"}, signal:AbortSignal.timeout(20000)});
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    return Buffer.from(await r.arrayBuffer());
+  };
   let old = {teams:{}};
   try { old = JSON.parse(fs.readFileSync("photos.json", "utf8")); } catch {}
   const teams = {};
   for (const [key, src] of Object.entries(SOURCES)) {
     try {
-      const galleries = (await src.run(get)).filter(g => g.photos.length);
+      const galleries = (await src.run(get, getBuf)).filter(g => g.photos.length);
       if (!galleries.length) throw new Error("no galleries found");
       teams[key] = {credit:src.credit, galleries};
       console.log(key, galleries.map(g => `${g.slug} (${g.photos.length})`).join(", "));
