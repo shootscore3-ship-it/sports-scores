@@ -4,6 +4,32 @@
    "credit": "PHOTO · MINNESOTA WILD",
    "galleries": [
     {
+     "slug": "min-vs-ana-12-18-26",
+     "title": "ANA vs. MIN",
+     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-ana-12-18-26",
+     "day": "2026-12-18",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gtz4xtzqbyzhkbhny4hd.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/zl2xtndg9xy1nqlsw9dp.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/h1qdgqasgto0oahfknf2.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/fbkphfz6avzggv4usf15.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/bwmqzrlnyq9ksfueqrqq.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/aqo7skzjhwp5wesbszhv.jpg"
+      }
+     ]
+    },
+    {
      "slug": "min-vs-tor-12-15-26",
      "title": "TOR vs. MIN",
      "url": "https://www.nhl.com/wild/digital/galleries/min-vs-tor-12-15-26",
@@ -77,35 +103,29 @@
        "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qrdq2k9wwv0jregmnuem.jpg"
       }
      ]
-    },
-    {
-     "slug": "min-vs-edm-12-08-26",
-     "title": "EDM vs. MIN",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-edm-12-08-26",
-     "day": "2026-12-08",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/ppk3jboh3q4ewl1qq5lt.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/r0s0zxugbjwqq0tg5oaf.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/uuuzxj1ffljyqbiakxvr.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/invnpt3lkh5pccftbdyk.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/okk4lisgcogzdlrb8xy8.jpg"
-      }
-     ]
     }
    ]
   },
   "wolves": {
    "credit": "PHOTO · GETTY IMAGES",
    "galleries": [
+    {
+     "slug": "wolves-pics-wolves-fall-to-lakers-12-18-26",
+     "title": "Wolves Pics: Wolves Fall To Lakers | 12.18.26",
+     "url": "https://www.nba.com/timberwolves/photos/wolves-pics-wolves-fall-to-lakers-12-18-26",
+     "day": "2026-12-18",
+     "posted": "2026-12-19T03:47:50Z",
+     "photos": [
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2309872156.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves handles the ball"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2309871884.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Jaylen Clark #7 of the Minnesota Timberwolves handles the ball"
+      }
+     ]
+    },
     {
      "slug": "wolves-pics-wolves-lose-close-one-against-lakers-12-16-26",
      "title": "Wolves Pics: Wolves Lose Close One Against Lakers | 12.16.26",
@@ -186,39 +206,6 @@
       {
        "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2309594974.jpg?im=FeatureCrop,width=1280,height=768",
        "cap": "Jonathan Kuminga #24 of the Minnesota Timberwolves attempts a shot against Khaman Maluach #10 of the Phoenix Suns"
-      }
-     ]
-    },
-    {
-     "slug": "wolves-pics-wolves-fall-to-kings-12-10-26",
-     "title": "Wolves Pics: Wolves Fall To Kings | 12.10.26",
-     "url": "https://www.nba.com/timberwolves/photos/wolves-pics-wolves-fall-to-kings-12-10-26",
-     "day": "2026-12-10",
-     "posted": "2026-12-11T05:41:34Z",
-     "photos": [
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2308710355.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Jonathan Kuminga #24 of the Minnesota Timberwolves dunks the ball"
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2308712196.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Zyon Pullin #15 of the Minnesota Timberwolves dunks the ball"
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2308711967.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Joan Beringer #19 of the Minnesota Timberwolves reacts"
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2308707860.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves drives to the basket"
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2309292268.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Jaden McDaniels #3 of the Minnesota Timberwolves dribbles the ball towards the basket on Darius Acuff Jr. #5 of the Sacramento Kings in the "
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2308711959.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Ayo Dosunmu #13 of the Minnesota Timberwolves shoots the ball"
       }
      ]
     }
