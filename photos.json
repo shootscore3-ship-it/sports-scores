@@ -4,6 +4,32 @@
    "credit": "PHOTO · MINNESOTA WILD",
    "galleries": [
     {
+     "slug": "min-vs-mtl-12-19-26",
+     "title": "MTL vs. MIN",
+     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-mtl-12-19-26",
+     "day": "2026-12-19",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qsr9zdcnjc3w9cwrjjuk.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/dhoeklzbrgvkov7ebznc.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/mhwpct5fu2yhz53ebrax.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gtsmfyeoydqfdjqpctqb.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gmoabzrkynr2duck0rgb.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/tplgjnscqf9zhhvuj8ei.jpg"
+      }
+     ]
+    },
+    {
      "slug": "min-vs-ana-12-18-26",
      "title": "ANA vs. MIN",
      "url": "https://www.nhl.com/wild/digital/galleries/min-vs-ana-12-18-26",
@@ -75,32 +101,6 @@
       },
       {
        "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/pyd9a1j0ycesl65iwm0r.jpg"
-      }
-     ]
-    },
-    {
-     "slug": "min-cbj-12-10-26",
-     "title": "MIN @ CBJ",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-cbj-12-10-26",
-     "day": "2026-12-10",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/mxjlnnk9a8gjrpbnj6hp.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/jxdlzstumdgt2bw2pkeg.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/n7lxtnqjv1yzm9kxbeie.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/xibblhhq3lsezf67c4ue.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/djg4fgw9tuoqyjcvupys.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qrdq2k9wwv0jregmnuem.jpg"
       }
      ]
     }
