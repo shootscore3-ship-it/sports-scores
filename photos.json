@@ -4,10 +4,83 @@
    "credit": "PHOTO · MINNESOTA WILD",
    "galleries": [
     {
+     "slug": "vgk-vs-min-122826",
+     "title": "VGK vs MIN · Vegas Golden Knights",
+     "url": "https://www.nhl.com/wild/digital/galleries/vgk-vs-min-122826",
+     "day": null,
+     "posted": "2026-12-28T23:59:00-06:00",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/nuuizi12khn6xdxfcc8p.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/okrbq6ldfmn0xweil2cb.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/ttlgoh2x6gzhdnq2ae5e.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/v3fwln5rs9abevi6uiig.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/c6zijfsd0g22fikiivib.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/b2zijyhduxnpmkr6ahk4.jpg"
+      }
+     ]
+    },
+    {
+     "slug": "12-26-28-wpg-vs-min",
+     "title": "WPG vs. MIN · Winnipeg Jets",
+     "url": "https://www.nhl.com/wild/digital/galleries/12-26-28-wpg-vs-min",
+     "day": null,
+     "posted": "2026-12-27T23:59:00-06:00",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/abkwogaa1mdisdb8y0pk.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/bafemlgnnig7gt7quxs7.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/zb74hb0dgfout4qwnqg5.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/i8jlxxsj1h7voddngbnu.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qlcvhdmu3nnxsgs8rxka.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/ksdxtklrtyrd3rdhrtb8.jpg"
+      }
+     ]
+    },
+    {
+     "slug": "lak-vs-min-live-gallery",
+     "title": "LAK vs. MIN · Los Angeles Kings",
+     "url": "https://www.nhl.com/wild/digital/galleries/lak-vs-min-live-gallery",
+     "day": null,
+     "posted": "2026-12-23T23:59:00-06:00",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/sglnizznkd2c7kx8t0bk.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/dmdcfulwq1joppbwjdtj.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/v0pobusqudijvaaspyva.jpg"
+      }
+     ]
+    },
+    {
      "slug": "min-vs-mtl-12-19-26",
-     "title": "MTL vs. MIN",
+     "title": "MTL vs. MIN · Montreal Canadiens",
      "url": "https://www.nhl.com/wild/digital/galleries/min-vs-mtl-12-19-26",
      "day": "2026-12-19",
+     "posted": "2026-12-20T23:59:00-06:00",
      "photos": [
       {
        "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qsr9zdcnjc3w9cwrjjuk.jpg"
@@ -28,87 +101,87 @@
        "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/tplgjnscqf9zhhvuj8ei.jpg"
       }
      ]
-    },
-    {
-     "slug": "min-vs-ana-12-18-26",
-     "title": "ANA vs. MIN",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-ana-12-18-26",
-     "day": "2026-12-18",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gtz4xtzqbyzhkbhny4hd.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/zl2xtndg9xy1nqlsw9dp.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/h1qdgqasgto0oahfknf2.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/fbkphfz6avzggv4usf15.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/bwmqzrlnyq9ksfueqrqq.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/aqo7skzjhwp5wesbszhv.jpg"
-      }
-     ]
-    },
-    {
-     "slug": "min-vs-tor-12-15-26",
-     "title": "TOR vs. MIN",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-tor-12-15-26",
-     "day": "2026-12-15",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gbzyhgurhgxnrgfokmqi.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/ff0o2sufgdfafwtjzkvp.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/bm258rl8d6ubadgl2fng.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/kjn67ekdmx4zbrqgcxfs.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/lz43msw2zqbhlwte7bza.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/n1gbg86z0cowgka7agfa.jpg"
-      }
-     ]
-    },
-    {
-     "slug": "min-vs-wpg-12-12-26",
-     "title": "WPG vs. MIN",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-wpg-12-12-26",
-     "day": "2026-12-12",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/wu3xa4kki3c01hoowozf.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/zmyiddw2hf9gewcnjtwa.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/lildp3bqylbasecuuevc.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/kf2ffss1u2ru0q06shlz.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/pyd9a1j0ycesl65iwm0r.jpg"
-      }
-     ]
     }
    ]
   },
   "wolves": {
    "credit": "PHOTO · GETTY IMAGES",
    "galleries": [
+    {
+     "slug": "wolves-pics-wolves-win-at-nuggets-113-101-12-28-26",
+     "title": "Wolves Pics: Wolves Win at Nuggets, 113-101 | 12.28.26",
+     "url": "https://www.nba.com/timberwolves/photos/wolves-pics-wolves-win-at-nuggets-113-101-12-28-26",
+     "day": "2026-12-28",
+     "posted": "2026-12-29T06:07:10Z",
+     "photos": [
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2311092686.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves goes up for the rebound"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2311096287.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves grabs a rebound"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2311092567.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves grabs a rebound"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2311092802.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves grabs a rebound"
+      }
+     ]
+    },
+    {
+     "slug": "wolves-pics-wolves-lose-close-one-to-warriors-105-104-12-27-26",
+     "title": "Wolves Pics: Wolves Lose Close One To Warriors, 105-104 | 12.27.26",
+     "url": "https://www.nba.com/timberwolves/photos/wolves-pics-wolves-lose-close-one-to-warriors-105-104-12-27-26",
+     "day": "2026-12-27",
+     "posted": "2026-12-28T04:04:52Z",
+     "photos": [
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310946936.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "LaMelo Ball #1 of the Minnesota Timberwolves drives to the basket"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310955597.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Jaden McDaniels #3 of the Minnesota Timberwolves handles the ball"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310955588.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Ayo Dosunmu #13 of the Minnesota Timberwolves handles the ball"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310950155.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves handles the ball"
+      }
+     ]
+    },
+    {
+     "slug": "1098960",
+     "title": "Wolves 2026-12-25",
+     "url": "https://www.nba.com/timberwolves/photos/1098960",
+     "day": "2026-12-25",
+     "posted": "2026-12-26T03:57:29Z",
+     "photos": [
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2311726807.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Donte DiVincenzo #0 of the Minnesota Timberwolves celebrates his three-point basket against the Oklahoma City Thunder in the first quarter"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2311726817.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "LaMelo Ball #1 celebrates with Donte DiVincenzo #0 of the Minnesota Timberwolves against the Oklahoma City Thunder in the second quarter"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310754108.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Jaden McDaniels #3 of the Minnesota Timberwolves drives to the basket"
+      },
+      {
+       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2310753913.jpg?im=FeatureCrop,width=1280,height=768",
+       "cap": "Trey Lyles #41 of the Minnesota Timberwolves handles the ball"
+      }
+     ]
+    },
     {
      "slug": "wolves-pics-wolves-lose-to-suns-12-21-26",
      "title": "Wolves Pics: Wolves Lose To Suns | 12.21.26",
@@ -131,23 +204,6 @@
       {
        "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/2310440726.jpg?im=FeatureCrop,width=1280,height=768",
        "cap": "Zyon Pullin #15 of the Minnesota Timberwolves drives to the basket"
-      }
-     ]
-    },
-    {
-     "slug": "wolves-pics-wolves-fall-to-lakers-12-18-26",
-     "title": "Wolves Pics: Wolves Fall To Lakers | 12.18.26",
-     "url": "https://www.nba.com/timberwolves/photos/wolves-pics-wolves-fall-to-lakers-12-18-26",
-     "day": "2026-12-18",
-     "posted": "2026-12-19T03:47:50Z",
-     "photos": [
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2309872156.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Rudy Gobert #27 of the Minnesota Timberwolves handles the ball"
-      },
-      {
-       "src": "https://cdn.nba.com/teams/uploads/sites/1610612750/2026/12/GettyImages-2309871884.jpg?im=FeatureCrop,width=1280,height=768",
-       "cap": "Jaylen Clark #7 of the Minnesota Timberwolves handles the ball"
       }
      ]
     }
@@ -179,6 +235,32 @@
       },
       {
        "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/bhsohd7rz8vbaau4hl0d.jpg"
+      }
+     ]
+    },
+    {
+     "slug": "lions-game-action-sunday-night-football-2026",
+     "title": "Vikings vs. Lions Game Action Photos",
+     "url": "https://www.vikings.com/photos/lions-game-action-sunday-night-football-2026",
+     "posted": "2026-12-21T01:45:35.994Z",
+     "photos": [
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/ig1x3fhrfhpx6hb3lxt7.jpg"
+      },
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/vuz9ynlsulcp5qcgpakh.jpg"
+      },
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/famrshmo6181jaeu3bca.jpg"
+      },
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/a3mahn0wleaknjcpztot.jpg"
+      },
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/snlojedli5w2kdsykveq.jpg"
+      },
+      {
+       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/lliatgwpktvmfrtotjp1.jpg"
       }
      ]
     },
@@ -231,32 +313,6 @@
       },
       {
        "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/gxwflptznkwgkrguppmn.jpg"
-      }
-     ]
-    },
-    {
-     "slug": "falcons-game-action-week-12-2026",
-     "title": "Vikings vs. Falcons Game Action Photos",
-     "url": "https://www.vikings.com/photos/falcons-game-action-week-12-2026",
-     "posted": "2026-11-29T21:00:00Z",
-     "photos": [
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/tkhqhpfukfytomrwyhsu.jpg"
-      },
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/qxcvomddxdprkyl4lh0r.jpg"
-      },
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/sihnhdlpfowpaulifksr.jpg"
-      },
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/rgat5ltbllx9lqzpgagp.jpg"
-      },
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/oicg5agiyw0ilgro9pkj.jpg"
-      },
-      {
-       "src": "https://static.clubs.nfl.com/image/upload/c_fill,g_auto,w_1280,h_768/vikings/g7ndxfldjkyocqmxaq35.jpg"
       }
      ]
     }
