@@ -17,7 +17,11 @@ const GALLERIES = 4;   // the newest galleries kept per team
 const PER_GALLERY = 6; // photos kept per gallery
 
 const uniq = a => [...new Set(a)];
-const dayFromSlug = s => { const m = String(s).match(/(\d{1,2})-(\d{1,2})-(\d{2})(?:-|$)/); return m ? `20${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null; };
+// a date written M-D-YY (or M.D.YY) at the very end of a name; the teams also put scores in names, like 113-101-12-28-26
+const ymd = (y, m, d) => (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) ? `${String(y).length === 2 ? "20" + y : y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null;
+const dayFromSlug = s => { const m = String(s).match(/(?:^|-)(\d{1,2})-(\d{1,2})-(\d{2})$/); return m ? ymd(m[3], m[1], m[2]) : null; };
+const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+const MONTH_RX = /\b(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER) (\d{1,2})\b/;
 const decode = s => String(s || "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const titleOf = html => decode((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "").replace(/\s*\|.*$/, "").trim();
 const ogImage = html => (html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i) || html.match(/<meta[^>]+content="([^"]+)"[^>]+property="og:image"/i) || [])[1] || "";
@@ -38,14 +42,34 @@ function jpegSize(buf){
 // ------------------------------------------------------------------ Wild
 // The Wild's galleries mix wide and tall photos. A tall one squeezed into a wide frame shows mostly crowd,
 // so only wide photos are kept, and they're used whole (not cut down to 16:9).
+// The Wild name their galleries in different ways (min-vs-tor-12-15-26, lak-vs-min-live-gallery,
+// 12-26-28-wpg-vs-min, vgk-vs-min-122826), so a game gallery is found by its title ("LAK vs. MIN") instead,
+// and dated by the date printed on the page. The other team's full name is added to the title so the TV page
+// can match it to the game ("LAK" -> Los Angeles Kings).
+const NHL = {ANA:"Anaheim Ducks", BOS:"Boston Bruins", BUF:"Buffalo Sabres", CGY:"Calgary Flames", CAR:"Carolina Hurricanes",
+  CHI:"Chicago Blackhawks", COL:"Colorado Avalanche", CBJ:"Columbus Blue Jackets", DAL:"Dallas Stars", DET:"Detroit Red Wings",
+  EDM:"Edmonton Oilers", FLA:"Florida Panthers", LAK:"Los Angeles Kings", MTL:"Montreal Canadiens", NSH:"Nashville Predators",
+  NJD:"New Jersey Devils", NYI:"New York Islanders", NYR:"New York Rangers", OTT:"Ottawa Senators", PHI:"Philadelphia Flyers",
+  PIT:"Pittsburgh Penguins", SJS:"San Jose Sharks", SEA:"Seattle Kraken", STL:"St. Louis Blues", TBL:"Tampa Bay Lightning",
+  TOR:"Toronto Maple Leafs", UTA:"Utah Mammoth", VAN:"Vancouver Canucks", VGK:"Vegas Golden Knights", WSH:"Washington Capitals",
+  WPG:"Winnipeg Jets"};
 async function wild(get, getBuf){
   const list = await get("https://www.nhl.com/wild/digital/photo-galleries");
   const slugs = uniq([...list.matchAll(/href="\/wild\/digital\/galleries\/([a-z0-9-]+)"/g)].map(m => m[1]))
-    .filter(s => /^min-(vs-)?[a-z]{3}-\d{1,2}-\d{1,2}-\d{2}$/.test(s)).slice(0, GALLERIES);
+    .filter(s => /(^|-)min(-|$)/.test(s)).slice(0, GALLERIES + 4);
   const out = [];
   for (const slug of slugs) {
+    if (out.length >= GALLERIES) break;
     const url = `https://www.nhl.com/wild/digital/galleries/${slug}`;
-    const html = await get(url);
+    let html;
+    try { html = await get(url); } catch (e) { console.log("wild gallery", slug, e.message); continue; }
+    const title = titleOf(html), t = title.match(/^([A-Z]{2,3})\s*(?:vs\.?|@|at)\s*([A-Z]{2,3})$/i);
+    if (!t || ![t[1], t[2]].map(x => x.toUpperCase()).includes("MIN")) { console.log("wild: not a game gallery:", slug, title); continue; }
+    const opp = (t[1].toUpperCase() === "MIN" ? t[2] : t[1]).toUpperCase();
+    const v = html.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (20\d\d)\b/);
+    const shown = v ? ymd(v[3], MONTHS.indexOf(v[1].toUpperCase()) + 1, v[2]) : null;
+    const strict = (slug.match(/^min-(?:vs-)?[a-z]{3}-(\d{1,2})-(\d{1,2})-(\d{2})$/) || []);
+    const day = strict.length ? ymd(strict[3], strict[1], strict[2]) : null;
     const cover = (ogImage(html).match(/prd\/([a-z0-9]+)(?:\.jpg)?/) || [])[1];
     const ids = uniq([cover, ...[...html.matchAll(/\/prd\/([a-z0-9]{12,})\.jpg/g)].map(m => m[1])].filter(Boolean));
     const wide = [];
@@ -56,7 +80,8 @@ async function wild(get, getBuf){
         if (sz && sz.w >= sz.h * 1.25) wide.push(id);
       } catch (e) { console.log("wild photo", id, e.message); }
     }
-    out.push({slug, title:titleOf(html), url, day:dayFromSlug(slug),
+    out.push({slug, title:`${title} · ${NHL[opp] || opp}`, url, day,
+      posted:shown ? `${shown}T23:59:00-06:00` : null,   // the end of the day the page shows, Minnesota time
       photos:wide.map(id => ({src:`https://media.d3.nhle.com/image/private/t_w_1280/prd/${id}.jpg`}))});
   }
   return out;
@@ -73,8 +98,17 @@ async function wolves(get){
   const list = nextData(await get("https://www.nba.com/timberwolves/photos"));
   const posts = [];
   walk(list, o => { if (o.type === "gallery" && typeof o.slug === "string" && o.permalink && !posts.some(p => p.slug === o.slug)) posts.push(o); });
+  // the game's date: from the title ("... | 12.28.26"), else the end of the name, else the cover photo's caption
+  const dayOf = p => {
+    const t = String(p.title || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{2})\s*$/);
+    if (t) return ymd(t[3], t[1], t[2]);
+    const s = dayFromSlug(p.slug);
+    if (s) return s;
+    const c = String(p.featuredImage?.attributes?.caption || "").toUpperCase().match(MONTH_RX), y = String(p.date || "").slice(0, 4);
+    return c && y ? ymd(y, MONTHS.indexOf(c[1]) + 1, c[2]) : null;
+  };
   const out = [];
-  for (const p of posts.filter(p => /\d{1,2}-\d{1,2}-\d{2}$/.test(p.slug)).slice(0, GALLERIES)) {
+  for (const p of posts.map(p => ({...p, day:dayOf(p)})).filter(p => p.day).slice(0, GALLERIES)) {
     const shots = [];
     const add = (src, cap) => { if (src && /\/uploads\//.test(src) && !/\.png/i.test(src) && !shots.some(s => s.src === src)) shots.push({src, cap:decode(cap || "")}); };
     add(p.featuredImage?.attributes?.src, p.featuredImage?.attributes?.caption);
@@ -82,9 +116,8 @@ async function wolves(get){
       walk(nextData(await get(p.permalink)), o => { if (typeof o.src === "string" && o.caption !== undefined) add(o.src, o.caption); });
     } catch (e) { console.log("wolves gallery", p.slug, e.message); }
     // the gallery page also carries photos from other stories; keep only the ones taken on this game's date
-    const day = dayFromSlug(p.slug);
-    const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-    const onDay = c => { const m = String(c).toUpperCase().match(/\b(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER) (\d{1,2})\b/);
+    const day = p.day;
+    const onDay = c => { const m = String(c).toUpperCase().match(MONTH_RX);
       return !day || (m && MONTHS.indexOf(m[1]) + 1 === Number(day.slice(5, 7)) && Number(m[2]) === Number(day.slice(8, 10))); };
     const ours = shots.filter(s => onDay(s.cap) && /of the Minnesota Timberwolves/.test(s.cap) && !/^\s*[^#]*#\d+ of the (?!Minnesota)/.test(s.cap.replace(/^[^:]*:\s*/, "")));
     // big moments first (dunks, drives, shots, celebrations), free throws last, one photo per player
@@ -93,7 +126,8 @@ async function wolves(get){
     const who = s => wolvesCap(s.cap).split(" #")[0];
     const onePer = action.filter((s, i) => action.findIndex(t => who(t) === who(s)) === i);
     const pick = (onePer.length >= 2 ? onePer : action.length >= 2 ? action : ours).slice(0, PER_GALLERY);
-    out.push({slug:p.slug, title:decode(p.title), url:p.permalink, day:dayFromSlug(p.slug), posted:p.date,
+    if (!pick.length) console.log("wolves: no usable photos in", p.slug);
+    out.push({slug:p.slug, title:decode(p.title) || `Wolves ${day}`, url:p.permalink, day, posted:p.date,
       photos:pick.map(s => ({src:`${s.src.split("?")[0]}?im=FeatureCrop,width=1280,height=768`, cap:wolvesCap(s.cap)}))});
   }
   return out;
@@ -101,7 +135,11 @@ async function wolves(get){
 
 // ------------------------------------------------------------------ Vikings
 async function vikings(get){
-  const list = await get("https://www.vikings.com/photos/game-action");
+  // newest first: the main photos page, then the game-action page (some game galleries only show on one of them)
+  let list = "";
+  for (const u of ["https://www.vikings.com/photos", "https://www.vikings.com/photos/game-action"]) {
+    try { list += await get(u); } catch (e) { console.log("vikings list", u, e.message); }
+  }
   const slugs = uniq([...list.matchAll(/href="\/photos\/([a-z0-9-]+)"/g)].map(m => m[1])).filter(s => /game-action/.test(s) && s !== "game-action").slice(0, GALLERIES);
   const out = [];
   for (const slug of slugs) {
