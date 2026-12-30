@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap">
+<style>
+  :root{--bg:#07080a;--card:#111317;--line:#23262d;--fg:#f4f7fb;--mute:#9aa3b2;--gold:#f2c14e;--ok:#4ade80;--warn:#fbbf24}
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 Inter,Arial,sans-serif;
+    padding:24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px))}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+  .brand{font-size:12px;font-weight:800;letter-spacing:3px;color:var(--gold)}
+  h1{margin:4px 0 0;font-size:30px;font-weight:900;letter-spacing:-.5px}
+  .meta{color:var(--mute);font-size:13px;text-align:right}
+  .meta b{color:var(--fg);font-weight:700}
+  .meta a{color:var(--gold)}
+  .team{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+  .thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .thead h2{margin:0;font-size:22px;font-weight:900}
+  .last{color:var(--mute);font-size:14px}
+  .last b{color:var(--fg)}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;border:1px solid}
+  .chip.ok{color:var(--ok);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
+  .chip.warn{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+  .chip.off{color:var(--mute);border-color:var(--line)}
+  .gal{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .gal.tv{border-top-color:var(--gold)}
+  .ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+  .ghead .t{font-weight:800;min-width:0;overflow-wrap:anywhere}
+  .ghead .d{color:var(--mute);font-size:13px}
+  .ghead a{color:var(--mute);font-size:13px}
+  .tvtag{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#111;background:var(--gold);padding:3px 8px;border-radius:5px}
+  .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .shot{position:relative;aspect-ratio:760/664;border-radius:8px;overflow:hidden;background:#1a1d22;max-width:100%}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot span{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 6px;font-size:11px;font-weight:600;line-height:1.25;
+    background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
+  .none{color:var(--mute);font-size:14px;margin-top:12px}
+  .note{color:var(--mute);font-size:13px;margin-top:22px;max-width:70ch}
+  @media (max-width:600px){ .meta{text-align:left} h1{font-size:26px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">MN SPORTS CENTER</div><h1>Game photos</h1></div>
+    <div class="meta" id="meta">Loading…</div>
+  </header>
+  <div id="teams"></div>
+  <p class="note">
+    Every few hours GitHub checks the team websites (nhl.com/wild, nba.com/timberwolves, vikings.com) and saves the newest
+    game galleries. The TV picks one photo from the gallery that matches each team's last game, a different one on each reload.
+    Teams usually post a gallery an hour or two after the game. Until then the TV uses ESPN's highlight photo.
+    The Gophers always use ESPN.
+  </p>
+</div>
+<script>
+const REPO = "shootscore3-ship-it/sports-scores";
+const TEAMS = [
+  {key:"wild", name:"Wild", path:"hockey/nhl", id:30},
+  {key:"wolves", name:"Timberwolves", path:"basketball/nba", id:16},
+  {key:"vikings", name:"Vikings", path:"football/nfl", id:16},
+];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ctKey = d => new Intl.DateTimeFormat("en-CA", {timeZone:"America/Chicago", year:"numeric", month:"2-digit", day:"2-digit"}).format(d).replace(/-/g, "");
+const fmtDay = d => new Intl.DateTimeFormat("en-US", {timeZone:"America/Chicago", weekday:"short", month:"short", day:"numeric"}).format(d);
+const fmtTime = d => new Intl.DateTimeFormat("en-US", {timeZone:"America/Chicago", weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}).format(d);
+const ago = d => { const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} days ago`; };
+// same crops the TV asks for
+function cropUrl(src){
+  const u = String(src || "");
+  if (/static\.clubs\.nfl\.com\/image\/upload\//.test(u)) return u.replace(/\/upload\/(t_new_photo_album\/|c_fill,g_auto[^/]*\/)?/, "/upload/c_fill,g_auto,w_640,h_559/");
+  if (/cdn\.nba\.com\//.test(u)) return u.split("?")[0] + "?im=FeatureCrop,width=640,height=559";
+  return u.replace("/t_w_1280/", "/t_w_720/");
+}
+async function getJson(url){ try { const r = await fetch(url, {cache:"no-store"}); return r.ok ? r.json() : null; } catch { return null; } }
+
+// each team's last finished game, from ESPN (regular season and playoffs)
+async function lastGame(t){
+  const base = `https://site.api.espn.com/apis/site/v2/sports/${t.path}/teams/${t.id}/schedule`;
+  const all = (await Promise.all([getJson(base), getJson(base + "?seasontype=3")])).flatMap(j => j?.events || []);
+  const done = all.filter(e => e.competitions?.[0]?.status?.type?.completed && Date.parse(e.date) < Date.now())
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  return done[0] || null;
+}
+// the same rule the TV uses to match a gallery to a game
+function matchGallery(team, ev, t){
+  if (!team || !ev) return null;
+  const start = Date.parse(ev.date), day = ctKey(new Date(ev.date));
+  const opp = ev.competitions[0].competitors.find(c => String(c.team?.id) !== String(t.id))?.team || {};
+  const words = [opp.name, opp.shortDisplayName, opp.location, opp.abbreviation].filter(Boolean)
+    .map(w => String(w).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return (team.galleries || []).find(g => {
+    if (g.day) return g.day.replace(/-/g, "") === day;
+    const p = Date.parse(g.posted || "");
+    if (!(p > start - 6 * 3600e3 && p < start + 4 * 864e5)) return false;
+    const text = `${g.slug} ${g.title}`.toLowerCase().replace(/-/g, " ");
+    return words.some(w => new RegExp(`\\b${w}\\b`).test(text));
+  }) || null;
+}
+function galleryDate(g){
+  if (g.day) { const [y, m, d] = g.day.split("-").map(Number); return fmtDay(new Date(Date.UTC(y, m - 1, d, 18))); }
+  return g.posted ? "posted " + fmtDay(new Date(g.posted)) : "";
+}
+
+async function main(){
+  const [photos, commits, runs, ...games] = await Promise.all([
+    getJson(`photos.json?t=${Date.now()}`),
+    getJson(`https://api.github.com/repos/${REPO}/commits?path=photos.json&per_page=1`),
+    getJson(`https://api.github.com/repos/${REPO}/actions/workflows/photos.yml/runs?per_page=1`),
+    ...TEAMS.map(lastGame),
+  ]);
+  const changed = commits?.[0]?.commit?.committer?.date ? new Date(commits[0].commit.committer.date) : null;
+  const run = runs?.workflow_runs?.[0];
+  const ran = run ? new Date(run.created_at) : null;
+  document.getElementById("meta").innerHTML =
+    (ran ? `Last checked <b>${ago(ran)}</b> (${esc(fmtTime(ran))})${run.conclusion && run.conclusion !== "success" ? ` · <b style="color:var(--warn)">${esc(run.conclusion)}</b>` : ""}<br>` : "") +
+    (changed ? `New photos found <b>${ago(changed)}</b><br>` : "") +
+    `<a href="https://github.com/${REPO}/actions/workflows/photos.yml" target="_blank" rel="noopener">Check now on GitHub →</a>`;
+
+  document.getElementById("teams").innerHTML = TEAMS.map((t, i) => {
+    const team = photos?.teams?.[t.key], ev = games[i];
+    const opp = ev?.competitions?.[0]?.competitors?.find(c => String(c.team?.id) !== String(t.id));
+    const home = ev?.competitions?.[0]?.competitors?.find(c => String(c.team?.id) === String(t.id))?.homeAway === "home";
+    const tv = matchGallery(team, ev, t);
+    const lastTxt = ev ? `Last game: <b>${esc(fmtDay(new Date(ev.date)))} ${home ? "vs" : "at"} ${esc(opp?.team?.shortDisplayName || opp?.team?.name || "")}</b>` : "No recent game";
+    const chip = !ev ? `<span class="chip off">Off</span>`
+      : tv ? `<span class="chip ok">✓ Team photos on TV</span>`
+      : `<span class="chip warn">Gallery not posted yet · TV uses ESPN</span>`;
+    const gals = (team?.galleries || []).map(g => `
+      <div class="gal${g === tv ? " tv" : ""}">
+        <div class="ghead">${g === tv ? `<span class="tvtag">ON TV</span>` : ""}
+          <span class="t">${esc(g.title)}</span><span class="d">${esc(galleryDate(g))}</span>
+          <a href="${esc(g.url)}" target="_blank" rel="noopener">gallery ↗</a></div>
+        <div class="shots">${g.photos.map(p => `<div class="shot"><img loading="lazy" src="${esc(cropUrl(p.src))}" alt="">${p.cap ? `<span>${esc(p.cap.replace(/ of the Minnesota Timberwolves/, ""))}</span>` : ""}</div>`).join("")}</div>
+      </div>`).join("");
+    return `<section class="team"><div class="thead"><h2>${esc(t.name)}</h2><span class="last">${lastTxt}</span>${chip}</div>
+      ${gals || `<div class="none">No galleries found yet.</div>`}</section>`;
+  }).join("");
+}
+main();
+</script>
+</body>
+</html>
