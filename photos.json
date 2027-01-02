@@ -4,6 +4,21 @@
    "credit": "PHOTO · MINNESOTA WILD",
    "galleries": [
     {
+     "slug": "min-at-pit-01-01-27",
+     "title": "MIN @ PIT · Pittsburgh Penguins",
+     "url": "https://www.nhl.com/wild/digital/galleries/min-at-pit-01-01-27",
+     "day": null,
+     "posted": "2027-01-02T23:59:00-06:00",
+     "photos": [
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/pbeikqnvxzi3re8xe2e6.jpg"
+      },
+      {
+       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/umrfnwxznjizxkifoqtp.jpg"
+      }
+     ]
+    },
+    {
      "slug": "vgk-vs-min-122826",
      "title": "VGK vs MIN · Vegas Golden Knights",
      "url": "https://www.nhl.com/wild/digital/galleries/vgk-vs-min-122826",
@@ -72,33 +87,6 @@
       },
       {
        "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/v0pobusqudijvaaspyva.jpg"
-      }
-     ]
-    },
-    {
-     "slug": "min-vs-mtl-12-19-26",
-     "title": "MTL vs. MIN · Montreal Canadiens",
-     "url": "https://www.nhl.com/wild/digital/galleries/min-vs-mtl-12-19-26",
-     "day": "2026-12-19",
-     "posted": "2026-12-20T23:59:00-06:00",
-     "photos": [
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/qsr9zdcnjc3w9cwrjjuk.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/dhoeklzbrgvkov7ebznc.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/mhwpct5fu2yhz53ebrax.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gtsmfyeoydqfdjqpctqb.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/gmoabzrkynr2duck0rgb.jpg"
-      },
-      {
-       "src": "https://media.d3.nhle.com/image/private/t_w_1280/prd/tplgjnscqf9zhhvuj8ei.jpg"
       }
      ]
     }
